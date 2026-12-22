@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#128899" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23128899'/%3E%3Cpath d='M32 10l6.8 14.2 15.6 2.1-11.4 10.9 2.8 15.5L32 45.2l-13.8 7.5 2.8-15.5L9.6 26.3l15.6-2.1z' fill='%23FFD24C' stroke='%23FFF5CC' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>StarPop — Family Pop &amp; Match Game</title>
+<meta name="description" content="A cheerful, easy-to-play family match-pop game with Adventure levels, Arcade 60s, Zen mode, power-ups, daily missions, badges, and unlockable themes." />
+<style>
+  :root {
+    --bg-top: #E6F7F8;
+    --bg-mid: #FDF6E7;
+    --bg-bot: #FBEBD2;
+    --surface: #FFFFFF;
+    --surface-soft: #F3F7F7;
+    --ink: #1E2E35;
+    --ink-muted: #5A7078;
+    --border: rgba(30, 46, 53, 0.10);
+    --accent: #0F96A8;
+    --accent-dark: #0A6F7D;
+    --accent-soft: #DCF4F7;
+    --gold: #F5A623;
+    --gold-dark: #C47B0A;
+    --coral: #EE5A52;
+    --mint: #38B57C;
+    --board-bg: #7A5438;
+    --board-inner: #5E3F29;
+    --cell-bg: rgba(255, 248, 236, 0.18);
+    --shadow-sm: 0 3px 0 rgba(30,46,53,0.08), 0 6px 14px rgba(30,46,53,0.08);
+    --shadow-md: 0 5px 0 rgba(30,46,53,0.12), 0 12px 24px rgba(30,46,53,0.12);
+    --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', 'Noto Sans Malayalam', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body[data-theme="ocean"] {
+    --bg-top: #D6F1FA;
+    --bg-mid: #EBF9FD;
+    --bg-bot: #FBEED7;
+    --accent: #0D82B8;
+    --accent-dark: #085A82;
+    --accent-soft: #D7EFFA;
+    --board-bg: #1B6E8C;
+    --board-inner: #124E66;
+    --cell-bg: rgba(255,255,255,0.15);
+  }
+
+  body[data-theme="picnic"] {
+    --bg-top: #FFEAE2;
+    --bg-mid: #FFF5EE;
+    --bg-bot: #E7F7EC;
+    --accent: #D94E5A;
+    --accent-dark: #A6333D;
+    --accent-soft: #FDE4E6;
+    --board-bg: #8E513F;
+    --board-inner: #6C3B2D;
+    --cell-bg: rgba(255,245,235,0.18);
+  }
+
+  body[data-theme="lantern"] {
+    --bg-top: #143642;
+    --bg-mid: #1D4B5A;
+    --bg-bot: #2A5E6A;
+    --surface: #1F4452;
+    --surface-soft: #285666;
+    --ink: #FAF5E8;
+    --ink-muted: #B9D1D8;
+    --border: rgba(250,245,232,0.14);
+    --accent: #F2A83B;
+    --accent-dark: #C27B18;
+    --accent-soft: rgba(242,168,59,0.2);
+    --board-bg: #102B35;
+    --board-inner: #0B1F27;
+    --cell-bg: rgba(250,245,232,0.09);
+    --shadow-sm: 0 3px 0 rgba(0,0,0,0.25), 0 6px 14px rgba(0,0,0,0.22);
+    --shadow-md: 0 5px 0 rgba(0,0,0,0.3), 0 12px 24px rgba(0,0,0,0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: 12px 12px 84px;
+  }
+
+  /* Soft decorative clouds */
+  .bg-cloud {
+    position: fixed;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.45);
+    filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body[data-theme="lantern"] .bg-cloud {
+    background: rgba(242,168,59,0.08);
+  }
+  .bg-cloud.c1 { width: 170px; height: 54px; top: 58px; left: -45px; }
+  .bg-cloud.c2 { width: 140px; height: 46px; top: 140px; right: -38px; }
+  .bg-cloud.c3 { width: 220px; height: 64px; bottom: 90px; left: -65px; }
+
+  /* Top bar */
+  .topbar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+  }
+
+  .player-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .lv-orb {
+    width: 38px;
+    height: 38px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #FFD257, #F5A623);
+    color: #5A3400;
+    font-weight: 900;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 3px 0 #C47B0A, inset 0 2px 3px rgba(255,255,255,0.65);
+  }
+
+  .xp-info {
+    min-width: 0;
+    flex: 1;
+  }
+  .xp-title {
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+  .xp-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .xp-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #2EC4B6);
+    transition: width 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .top-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .coin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #FFF5D6, #FFE6A3);
+    color: #6B4200;
+    border: 1px solid #E9BE5B;
+    font-weight: 900;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.12s ease, background 0.15s ease;
+    box-shadow: 0 2px 0 rgba(30,46,53,0.08);
+  }
+  .icon-btn:active { transform: translateY(2px) scale(0.95); box-shadow: none; }
+
+  /* Screen views */
+  .screen {
+    position: relative;
+    z-index: 2;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    animation: fadeSlide 0.24s ease;
+  }
+  .screen.active { display: flex; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Home Hero */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-mascot {
+    width: 78px;
+    height: 78px;
+    margin: 0 auto 8px;
+    animation: floatBob 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 12px rgba(245,166,35,0.32));
+  }
+  @keyframes floatBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-7px) rotate(3deg); }
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.05;
+  }
+  .hero-sub {
+    margin: 6px auto 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    max-width: 290px;
+    line-height: 1.4;
+  }
+
+  .streak-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .streak-row.claimable {
+    background: linear-gradient(180deg, #FFE49E, #FFCE54);
+    color: #5A3400;
+    border-color: #E0A326;
+    animation: pulseSoft 1.8s ease-in-out infinite;
+  }
+  @keyframes pulseSoft {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+
+  /* Quick stats strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 8px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-val {
+    font-size: 20px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  /* Mode Cards */
+  .mode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mode-card {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .mode-card:hover { transform: translateY(-2px); }
+  .mode-card:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(30,46,53,0.1); }
+
+  .mode-card.primary {
+    background: linear-gradient(135deg, var(--accent) 0%, #24B4B8 100%);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 6px 0 var(--accent-dark), 0 14px 26px rgba(15,150,168,0.28);
+  }
+  body[data-theme="lantern"] .mode-card.primary {
+    color: #241800;
+    background: linear-gradient(135deg, #FFD260 0%, #F2A83B 100%);
+    box-shadow: 0 6px 0 var(--accent-dark), 0 14px 26px rgba(242,168,59,0.25);
+  }
+  .mode-card.primary .mode-desc { color: rgba(255,255,255,0.9); }
+  body[data-theme="lantern"] .mode-card.primary .mode-desc { color: rgba(36,24,0,0.8); }
+
+  .mode-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.25);
+  }
+  .mode-card:not(.primary) .mode-icon.coral { background: #FDE4E2; }
+  .mode-card:not(.primary) .mode-icon.mint { background: #E1F5EC; }
+
+  .mode-body { flex: 1; min-width: 0; }
+  .mode-title { font-size: 17px; font-weight: 900; line-height: 1.15; }
+  .mode-desc { font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-top: 2px; }
+  .mode-arrow { font-size: 20px; font-weight: 900; opacity: 0.7; }
+
+  /* How to play mini card */
+  .mini-guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 8px;
+    box-shadow: var(--shadow-sm);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+  .mini-guide span strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 1px; }
+
+  /* GAME HUD */
+  .game-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .hud-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 58px;
+  }
+  .hud-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+  .hud-val { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .hud-val.urgent { color: var(--coral); animation: pulseSoft 0.6s ease-in-out infinite; }
+
+  .goals-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+  .goal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px 8px;
+    font-weight: 900;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    transition: transform 0.18s ease, background 0.2s ease;
+  }
+  .goal-pill.done {
+    background: #DCF6E8;
+    color: #16653E;
+    border-color: #7AD6A8;
+    transform: scale(1.04);
+  }
+  .goal-pill svg { width: 22px; height: 22px; }
+
+  /* Combo bar */
+  .combo-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 6px;
+    min-height: 24px;
+  }
+  .combo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #FF7A59, #FFB703);
+    color: #FFF;
+    box-shadow: 0 2px 8px rgba(255,122,89,0.35);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.2s, transform 0.25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .combo-badge.show { opacity: 1; transform: scale(1); }
+  .hint-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+
+  /* Board container */
+  .board-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 448px;
+    margin: 0 auto;
+    padding: 10px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, var(--board-bg), var(--board-inner));
+    box-shadow: 0 8px 0 rgba(0,0,0,0.22), 0 18px 34px rgba(30,46,53,0.22), inset 0 2px 0 rgba(255,255,255,0.22);
+    touch-action: manipulation;
+  }
+
+  .board-grid {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    background: rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+
+  .grid-slot {
+    position: absolute;
+    padding: 3px;
+  }
+  .grid-slot-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    background: var(--cell-bg);
+  }
+
+  .tile-el {
+    position: absolute;
+    padding: 3px;
+    cursor: pointer;
+    will-change: transform;
+    transition: top 0.26s cubic-bezier(.22,1.25,.5,1), left 0.2s ease, transform 0.14s ease, filter 0.14s ease;
+    z-index: 3;
+  }
+  .tile-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.22), inset 0 2px 4px rgba(255,255,255,0.45);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .tile-inner svg {
+    width: 78%;
+    height: 78%;
+    display: block;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.18));
+  }
+
+  /* Tile color palettes (distinct + colorblind-friendly shapes!) */
+  .tile-0 .tile-inner { background: linear-gradient(155deg, #FF7B73 0%, #E64540 100%); } /* Berry */
+  .tile-1 .tile-inner { background: linear-gradient(155deg, #52C2FF 0%, #1F89D6 100%); } /* Drop */
+  .tile-2 .tile-inner { background: linear-gradient(155deg, #5BE09E 0%, #24A86B 100%); } /* Leaf */
+  .tile-3 .tile-inner { background: linear-gradient(155deg, #FFE169 0%, #F2A81D 100%); } /* Star */
+  .tile-4 .tile-inner { background: linear-gradient(155deg, #FFB36B 0%, #E87424 100%); } /* Sun */
+
+  /* Power-up overlays */
+  .tile-el.power-row .tile-inner::after,
+  .tile-el.power-col .tile-inner::after,
+  .tile-el.power-bomb .tile-inner::after,
+  .tile-el.power-rainbow .tile-inner::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 15px;
+    border: 2.5px solid #FFF7D1;
+    pointer-events: none;
+    animation: glowBorder 1.1s ease-in-out infinite;
+  }
+  .tile-el.power-rainbow .tile-inner {
+    background: conic-gradient(from 0deg, #FF6B6B, #FFD166, #06D6A0, #4EA8DE, #F48FB1, #FF6B6B);
+  }
+  @keyframes glowBorder {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.03); }
+  }
+
+  .power-badge {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: #FFFFFF;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    pointer-events: none;
+  }
+
+  .tile-el.preview .tile-inner {
+    transform: scale(1.07) translateY(-2px);
+    box-shadow: 0 6px 0 rgba(0,0,0,0.22), 0 0 0 2.5px rgba(255,255,255,0.92);
+  }
+  .tile-el.hint {
+    animation: hintWobble 0.9s ease-in-out infinite;
+    z-index: 4;
+  }
+  @keyframes hintWobble {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  .tile-el.popping {
+    transform: scale(1.28);
+    opacity: 0;
+    transition: transform 0.16s ease-out, opacity 0.16s ease-out;
+    pointer-events: none;
+  }
+
+  .board-frame.shake {
+    animation: boardShake 0.24s ease;
+  }
+  @keyframes boardShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-5px, 3px); }
+    40% { transform: translate(5px, -3px); }
+    60% { transform: translate(-3px, -2px); }
+    80% { transform: translate(3px, 2px); }
+  }
+
+  .board-frame.hammer-mode {
+    box-shadow: 0 8px 0 rgba(0,0,0,0.22), 0 0 0 4px var(--coral), 0 18px 34px rgba(238,90,82,0.3);
+  }
+
+  /* Effects Canvas inside board */
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Floating text inside board */
+  .float-pop {
+    position: absolute;
+    font-weight: 900;
+    font-size: 18px;
+    color: #FFFFFF;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.35), 0 4px 10px rgba(0,0,0,0.3);
+    pointer-events: none;
+    z-index: 25;
+    transform: translate(-50%, -50%);
+    animation: floatPop 0.78s cubic-bezier(.16,1,.3,1) forwards;
+    white-space: nowrap;
+  }
+  .float-pop.big { font-size: 24px; color: #FFE57F; }
+  @keyframes floatPop {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(0.6); }
+    25% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -170%) scale(0.95); }
+  }
+
+  /* Rocket Beam */
+  .beam-fx {
+    position: absolute;
+    background: linear-gradient(90deg, rgba(255,255,255,0), #FFF4B8, #FFFFFF, #FFF4B8, rgba(255,255,255,0));
+    pointer-events: none;
+    z-index: 19;
+    border-radius: 99px;
+    animation: beamFlash 0.28s ease-out forwards;
+  }
+  @keyframes beamFlash {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(1.5); }
+  }
+
+  /* Booster bar */
+  .booster-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .booster-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease;
+  }
+  .booster-btn:active { transform: translateY(2px); box-shadow: none; }
+  .booster-btn.active-tool {
+    background: #FDE4E2;
+    border-color: var(--coral);
+    color: #9E1F1A;
+  }
+  .booster-cost {
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: #FFF1C9;
+    color: #6B4200;
+    font-weight: 900;
+  }
+
+  /* Generic Cards for Missions / Badges / Shop */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .section-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .quest-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+  .quest-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .quest-info { flex: 1; min-width: 0; }
+  .quest-name { font-size: 13px; font-weight: 800; line-height: 1.2; }
+  .quest-prog-bar {
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(30,46,53,0.1);
+    margin-top: 5px;
+    overflow: hidden;
+  }
+  .quest-prog-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--mint), #5BE09E);
+    transition: width 0.3s ease;
+  }
+  .quest-meta { font-size: 11px; color: var(--ink-muted); font-weight: 700; margin-top: 2px; }
+
+  .pill-btn {
+    padding: 7px 12px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 900;
+    font-size: 12px;
+    cursor: pointer;
+    background: var(--accent);
+    color: #FFF;
+    box-shadow: 0 3px 0 var(--accent-dark);
+    white-space: nowrap;
+  }
+  body[data-theme="lantern"] .pill-btn { color: #241800; }
+  .pill-btn:active { transform: translateY(2px); box-shadow: none; }
+  .pill-btn.gold { background: var(--gold); color: #5A3400; box-shadow: 0 3px 0 var(--gold-dark); }
+  .pill-btn.muted { background: var(--surface); color: var(--ink-muted); border: 1px solid var(--border); box-shadow: none; cursor: default; }
+
+  /* Badges Grid */
+  .badges-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .badge-card {
+    padding: 12px 10px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    text-align: center;
+    opacity: 0.62;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+  .badge-card.unlocked {
+    opacity: 1;
+    background: var(--surface);
+    border-color: #E9BE5B;
+    box-shadow: var(--shadow-sm);
+  }
+  .badge-emoji { font-size: 28px; filter: grayscale(1); }
+  .badge-card.unlocked .badge-emoji { filter: none; }
+  .badge-name { font-size: 12px; font-weight: 900; margin-top: 4px; }
+  .badge-desc { font-size: 10.5px; color: var(--ink-muted); font-weight: 600; margin-top: 2px; }
+
+  /* Themes grid */
+  .themes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .theme-card {
+    border-radius: 18px;
+    padding: 10px;
+    border: 2px solid var(--border);
+    background: var(--surface-soft);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .theme-card.equipped { border-color: var(--accent); background: var(--surface); }
+  .theme-swatch {
+    height: 48px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .swatch-dot { width: 18px; height: 18px; border-radius: 6px; box-shadow: 0 2px 3px rgba(0,0,0,0.2); }
+  .theme-name { font-size: 13px; font-weight: 900; }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 456px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    box-shadow: 0 10px 30px rgba(30,46,53,0.18);
+    z-index: 30;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 7px 4px;
+    border-radius: 16px;
+    font-weight: 800;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    position: relative;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+  .nav-btn .ico { font-size: 18px; line-height: 1; }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent-dark); }
+  body[data-theme="lantern"] .nav-btn.active { color: #FFD260; }
+  .nav-dot {
+    position: absolute;
+    top: 4px;
+    right: 18%;
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    background: var(--coral);
+    border: 1.5px solid var(--surface);
+  }
+
+  /* Modal Overlay */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 28, 35, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 340px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 28px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.3);
+    animation: popIn 0.28s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.82); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-stars { font-size: 36px; letter-spacing: 6px; margin-bottom: 6px; }
+  .modal-title { margin: 0; font-size: 24px; font-weight: 900; }
+  .modal-desc { margin: 6px 0 14px; font-size: 13px; font-weight: 600; color: var(--ink-muted); line-height: 1.45; }
+  .modal-rewards {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .reward-chip {
+    padding: 6px 12px;
+    border-radius: 99px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .modal-actions button { flex: 1; padding: 12px; font-size: 14px; border-radius: 16px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-130px);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 9px 16px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    font-weight: 800;
+    z-index: 120;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+    transition: transform 0.28s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Confetti Layer */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 110;
+  }
+
+  /* Responsive tweak for short viewports */
+  @media (max-height: 700px) {
+    .app-shell { padding-top: 8px; padding-bottom: 76px; }
+    .hero-card { padding: 12px; }
+    .hero-mascot { width: 58px; height: 58px; }
+    .hero-title { font-size: 26px; }
+  }
+</style>
+</head>
+<body data-theme="meadow">
+  <div class="bg-cloud c1"></div>
+  <div class="bg-cloud c2"></div>
+  <div class="bg-cloud c3"></div>
+  <canvas id="confettiCanvas"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="player-badge">
+        <div class="lv-orb" id="lvOrb">1</div>
+        <div class="xp-info">
+          <div class="xp-title" id="rankTitle">Sprout · 0/100 XP</div>
+          <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="top-chips">
+        <div class="coin-chip" id="coinChip">🪙 <span id="coinVal">100</span></div>
+        <button class="icon-btn" id="langBtn" title="Language">മ</button>
+        <button class="icon-btn" id="soundBtn" title="Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main class="screen active" id="screen-home">
+      <section class="hero-card">
+        <div class="hero-mascot" id="heroMascot"></div>
+        <h1 class="hero-title" id="heroTitle">StarPop</h1>
+        <p class="hero-sub" id="heroSub">Tap matching tiles, trigger big combos, and unlock cheerful worlds!</p>
+        <button class="streak-row" id="dailyBtn">🎁 <span id="dailyTxt">Day 1 Streak</span></button>
+      </section>
+
+      <div class="stats-strip">
+        <div class="stat-tile">
+          <div class="stat-val" id="statLevel">1</div>
+          <div class="stat-lbl" id="lblLevel">Level</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="statStars">0</div>
+          <div class="stat-lbl" id="lblStars">Stars</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-val" id="statBest">0</div>
+          <div class="stat-lbl" id="lblBest">Best</div>
+        </div>
+      </div>
+
+      <div class="mode-list">
+        <button class="mode-card primary" id="playAdventureBtn">
+          <div class="mode-icon">🌟</div>
+          <div class="mode-body">
+            <div class="mode-title" id="advTitle">Play Level 1</div>
+            <div class="mode-desc" id="advDesc">Goals, moves &amp; 3-star rewards</div>
+          </div>
+          <span class="mode-arrow">›</span>
+        </button>
+
+        <button class="mode-card" id="playArcadeBtn">
+          <div class="mode-icon coral">⚡</div>
+          <div class="mode-body">
+            <div class="mode-title" id="arcTitle">Arcade 60s</div>
+            <div class="mode-desc" id="arcDesc">Fast pops &amp; Fever combos!</div>
+          </div>
+          <span class="mode-arrow">›</span>
+        </button>
+
+        <button class="mode-card" id="playZenBtn">
+          <div class="mode-icon mint">🌿</div>
+          <div class="mode-body">
+            <div class="mode-title" id="zenTitle">Zen Mode</div>
+            <div class="mode-desc" id="zenDesc">Relaxing endless play for all ages</div>
+          </div>
+          <span class="mode-arrow">›</span>
+        </button>
+      </div>
+
+      <div class="mini-guide">
+        <span><strong>2+</strong><em id="mg1">Pop!</em></span>
+        <span><strong>5+ 🚀</strong><em id="mg2">Rocket</em></span>
+        <span><strong>7+ 💣</strong><em id="mg3">Bomb</em></span>
+        <span><strong>9+ 🌈</strong><em id="mg4">Rainbow</em></span>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <section class="screen" id="screen-game">
+      <div class="game-hud">
+        <button class="icon-btn" id="backHomeBtn" title="Back">←</button>
+        <div class="hud-metric">
+          <span class="hud-lbl" id="hudLeftLbl">Moves</span>
+          <span class="hud-val" id="hudLeftVal">18</span>
+        </div>
+        <div class="goals-row" id="goalsRow"></div>
+        <div class="hud-metric">
+          <span class="hud-lbl" id="hudScoreLbl">Score</span>
+          <span class="hud-val" id="hudScoreVal">0</span>
+        </div>
+      </div>
+
+      <div class="combo-strip">
+        <span class="combo-badge" id="comboBadge">🔥 COMBO ×2</span>
+        <span class="hint-pill" id="modePill">Level 1</span>
+      </div>
+
+      <div class="board-frame" id="boardFrame">
+        <div class="board-grid" id="boardGrid"></div>
+        <canvas id="fxCanvas"></canvas>
+      </div>
+
+      <div class="booster-bar">
+        <button class="booster-btn" id="boostHammerBtn">
+          <span>🔨</span><span id="txtHammer">Hammer</span><span class="booster-cost">25</span>
+        </button>
+        <button class="booster-btn" id="boostShuffleBtn">
+          <span>🔀</span><span id="txtShuffle">Shuffle</span><span class="booster-cost">20</span>
+        </button>
+        <button class="booster-btn" id="boostMovesBtn">
+          <span>➕</span><span id="txtExtra">+5 Moves</span><span class="booster-cost">40</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MISSIONS SCREEN -->
+    <section class="screen" id="screen-missions">
+      <div class="section-card">
+        <h2 class="section-title"><span id="missionsTitle">Daily Missions</span><span>🎯</span></h2>
+        <div id="missionsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="section-card">
+        <h2 class="section-title"><span id="badgesTitle">Badges</span><span id="badgesCount">0/8</span></h2>
+        <div class="badges-grid" id="badgesGrid"></div>
+      </div>
+    </section>
+
+    <!-- SHOP / THEMES SCREEN -->
+    <section class="screen" id="screen-shop">
+      <div class="section-card">
+        <h2 class="section-title"><span id="storeTitle">StarPop Store</span><span>🛍️</span></h2>
+        <p style="margin:-4px 0 2px;font-size:11.5px;color:var(--ink-muted);font-weight:700;line-height:1.4;" id="storeSub">
+          Optional packs via Google Play Billing (safe demo mode in preview).
+        </p>
+        <div id="iapList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="section-card">
+        <h2 class="section-title"><span id="themesTitle">Worlds &amp; Themes</span><span>🎨</span></h2>
+        <div class="themes-grid" id="themesGrid"></div>
+      </div>
+      <div class="section-card">
+        <h2 class="section-title"><span id="privacyTitle">Family Safe &amp; Secure</span><span>🛡️</span></h2>
+        <p style="margin:0;font-size:12.5px;color:var(--ink-muted);line-height:1.5;font-weight:600;" id="privacyDesc">
+          Core gameplay is 100% free &amp; offline with zero ads. Optional purchases use Google Play Billing behind a Parents Gate — StarPop never sees your bank or card details.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-btn active" data-tab="home"><span class="ico">🏠</span><span id="navHome">Play</span></button>
+    <button class="nav-btn" data-tab="missions"><span class="ico">🎯</span><span id="navMissions">Quests</span><span class="nav-dot" id="missionDot" style="display:none"></span></button>
+    <button class="nav-btn" data-tab="shop"><span class="ico">🎨</span><span id="navShop">Themes</span></button>
+    <button class="nav-btn" id="navQuickPlay"><span class="ico">▶</span><span id="navQuick">Start</span></button>
+  </nav>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <div class="modal-stars" id="modalStars">⭐⭐⭐</div>
+      <h2 class="modal-title" id="modalTitle">Awesome!</h2>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-rewards" id="modalRewards"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------------- I18N (EN / MALAYALAM) ---------------- */
+  const I18N = {
+    en: {
+      heroSub: 'Tap matching tiles, trigger big combos, and unlock cheerful worlds!',
+      dayStreak: (d) => `Day ${d} Streak`,
+      claimDaily: (c) => `Claim Daily +${c} 🪙`,
+      level: 'Level',
+      stars: 'Stars',
+      best: 'Best',
+      playAdv: (l) => `Play Level ${l}`,
+      advDesc: 'Goals, moves & 3-star rewards',
+      arcTitle: 'Arcade 60s',
+      arcDesc: 'Fast pops & Fever combos!',
+      zenTitle: 'Zen Mode',
+      zenDesc: 'Relaxing endless play for all ages',
+      mg1: 'Pop!', mg2: 'Rocket', mg3: 'Bomb', mg4: 'Rainbow',
+      moves: 'Moves', time: 'Time', score: 'Score', endless: 'Zen',
+      hammer: 'Hammer', shuffle: 'Shuffle', extra: '+5 Moves',
+      extraTime: '+10s',
+      missionsTitle: 'Daily Missions', badgesTitle: 'Badges', themesTitle: 'Worlds & Themes',
+      storeTitle: 'StarPop Store',
+      storeSub: 'Optional packs via Google Play Billing (safe demo mode in preview).',
+      owned: 'Owned',
+      cancel: 'Cancel',
+      parentTitle: 'Parents Check',
+      parentDesc: (a, b) => `Ask a grown-up: What is ${a} + ${b}?`,
+      parentWrong: 'Please try again!',
+      demoBuyTitle: 'Demo Purchase (Preview)',
+      demoBuyDesc: (name, price) => `On Google Play Store, this pack charges ${price} securely via UPI / Google Pay / Card and pays out directly to the developer's bank via Google Play Merchant Profile. Try unlocking it free in preview?`,
+      demoBuyBtn: 'Unlock Demo',
+      buySuccess: (name) => `${name} unlocked! 🎉`,
+      iap: {
+        starpop_coins_500: ['Starter Coin Pack', '600 Coins (500 + 100 bonus)'],
+        starpop_themes_all: ['All Worlds Bundle', 'Unlocks all 4 themes forever'],
+        starpop_vip_bundle: ['Golden VIP Pack', '1,500 Coins + All Themes + 👑 Crown']
+      },
+      privacyTitle: 'Family Safe & Secure',
+      privacyDesc: 'Core gameplay is 100% free & offline with zero ads. Optional purchases use Google Play Billing behind a Parents Gate — StarPop never sees your bank or card details.',
+      navHome: 'Play', navMissions: 'Quests', navShop: 'Themes', navQuick: 'Start',
+      claim: 'Claim', claimed: 'Done', equip: 'Use', equipped: 'Active',
+      needCoins: 'Play more to earn coins!',
+      hammerOn: 'Tap any tile to pop!',
+      reshuffled: 'Board shuffled! ✨',
+      levelUp: (l) => `Level Up! Lv. ${l} 🎉`,
+      winTitle: 'Level Complete!',
+      winDesc: (l, s) => `Great job clearing Level ${l} with ${s} points!`,
+      loseTitle: 'Out of Moves!',
+      loseDesc: 'So close! Try again or use +5 Moves to finish.',
+      arcadeEndTitle: 'Time Up!',
+      arcadeEndDesc: (s, b) => `You scored ${s}! Best: ${b}`,
+      dailyTitle: 'Daily Gift!',
+      dailyDesc: (d) => `Welcome back! Day ${d} streak reward is ready.`,
+      nextLevel: 'Next Level', retry: 'Play Again', home: 'Home', ok: 'Yay!',
+      comboWord: (c) => c >= 5 ? `FEVER ×${c}` : `COMBO ×${c}`,
+      great: ['Nice!', 'Sweet!', 'Super!', 'Awesome!', 'Brilliant!'],
+      ranks: ['Sprout', 'Pop Starter', 'Star Buddy', 'Bubble Hero', 'Combo Wizard', 'Rainbow Ace', 'Super Legend'],
+      mPop: (n) => `Pop ${n} tiles`,
+      mCombo: (n) => `Reach a ${n}× combo`,
+      mPower: (n) => `Use ${n} power-ups`,
+      themeNames: { meadow: 'Sunny Meadow', ocean: 'Ocean Reef', picnic: 'Berry Picnic', lantern: 'Lantern Dusk' },
+      badges: {
+        firstPop: ['First Spark', 'Pop your first tiles'],
+        bigGroup: ['Big Splash', 'Pop 6+ tiles at once'],
+        combo5: ['Combo Star', 'Hit a 5× combo'],
+        stars10: ['Star Collector', 'Earn 10 level stars'],
+        coins500: ['Coin Keeper', 'Hold 500 coins'],
+        lvl5: ['Level 5 Hero', 'Reach Adventure Level 5'],
+        arcade2k: ['Speed Ace', 'Score 2000 in Arcade'],
+        rainbow: ['Rainbow Magic', 'Trigger a Rainbow Star']
+      }
+    },
+    ml: {
+      heroSub: 'ഒരേ നിറമുള്ള ടൈലുകൾ തൊട്ട് പൊട്ടിക്കൂ, കോമ്പോയും റിവാർഡുകളും നേടൂ!',
+      dayStreak: (d) => `ദിവസം ${d} സ്ട്രീക്ക്`,
+      claimDaily: (c) => `ദിവസ സമ്മാനം +${c} 🪙`,
+      level: 'ലെവൽ',
+      stars: 'നക്ഷത്രങ്ങൾ',
+      best: 'മികച്ചത്',
+      playAdv: (l) => `ലെവൽ ${l} കളിക്കാം`,
+      advDesc: 'ലക്ഷ്യങ്ങളും നീക്കങ്ങളും 3-സ്റ്റാർ സമ്മാനവും',
+      arcTitle: 'ആർക്കേഡ് 60s',
+      arcDesc: 'വേഗത്തിലുള്ള കളി & ഫീവർ കോമ്പോ!',
+      zenTitle: 'സെൻ മോഡ്',
+      zenDesc: 'എല്ലാവർക്കും ശാന്തമായി കളിക്കാം',
+      mg1: 'പോപ്പ്!', mg2: 'റോക്കറ്റ്', mg3: 'ബോംബ്', mg4: 'റെയിൻബോ',
+      moves: 'നീക്കങ്ങൾ', time: 'സമയം', score: 'സ്കോർ', endless: 'സെൻ',
+      hammer: 'ചുറ്റിക', shuffle: 'മിക്സ്', extra: '+5 നീക്കം',
+      extraTime: '+10 സെ',
+      missionsTitle: 'ഇന്നത്തെ ദൗത്യങ്ങൾ', badgesTitle: 'നേട്ടങ്ങൾ', themesTitle: 'തീമുകൾ',
+      storeTitle: 'സ്റ്റാർപോപ്പ് സ്റ്റോർ',
+      storeSub: 'Google Play Billing വഴിയുള്ള ഓപ്ഷണൽ പാക്കുകൾ (പ്രിവ്യൂവിൽ ഡെമോ മോഡ്).',
+      owned: 'ഉണ്ട്',
+      cancel: 'റദ്ദാക്കുക',
+      parentTitle: 'മാതാപിതാക്കളുടെ പരിശോധന',
+      parentDesc: (a, b) => `മുതിർന്നവരോട് ചോദിക്കൂ: ${a} + ${b} എത്രയാണ്?`,
+      parentWrong: 'വീണ്ടും ശ്രമിക്കൂ!',
+      demoBuyTitle: 'ഡെമോ വാങ്ങൽ (പ്രിവ്യൂ)',
+      demoBuyDesc: (name, price) => `Google Play Store-ൽ ഈ പാക്കിന് ${price} UPI / Google Pay / കാർഡ് വഴി സുരക്ഷിതമായി പണമടയ്ക്കാം; അത് Google Play Merchant Profile വഴി ഡെവലപ്പറുടെ ബാങ്ക് അക്കൗണ്ടിൽ എത്തും. പ്രിവ്യൂവിൽ സൗജന്യമായി ടെസ്റ്റ് ചെയ്യണോ?`,
+      demoBuyBtn: 'ഡെമോ അൺലോക്ക്',
+      buySuccess: (name) => `${name} അൺലോക്ക് ചെയ്തു! 🎉`,
+      iap: {
+        starpop_coins_500: ['സ്റ്റാർട്ടർ കോയിൻ പാക്ക്', '600 കോയിൻ (500 + 100 ബോണസ്)'],
+        starpop_themes_all: ['എല്ലാ തീം ബണ്ടിൽ', '4 തീമുകളും എന്നേക്കുമായി തുറക്കാം'],
+        starpop_vip_bundle: ['ഗോൾഡൻ VIP പാക്ക്', '1,500 കോയിൻ + എല്ലാ തീമുകളും + 👑 ക്രൗൺ']
+      },
+      privacyTitle: 'കുടുംബ സൗഹൃദം & സുരക്ഷിതം',
+      privacyDesc: 'കളി 100% സൗജന്യവും പരസ്യരഹിതവുമാണ്. ഓപ്ഷണൽ പേയ്‌മെന്റുകൾ Parents Gate-ന് പിന്നിൽ Google Play Billing വഴിയാണ്; നിങ്ങളുടെ ബാങ്ക്/കാർഡ് വിവരങ്ങൾ ആപ്പ് കാണുന്നില്ല.',
+      navHome: 'കളി', navMissions: 'ദൗത്യം', navShop: 'തീമുകൾ', navQuick: 'തുടങ്ങൂ',
+      claim: 'എടുക്കൂ', claimed: 'ലഭിച്ചു', equip: 'ഉപയോഗിക്കൂ', equipped: 'സജീവം',
+      needCoins: 'കോയിനുകൾ നേടാൻ കൂടുതൽ കളിക്കൂ!',
+      hammerOn: 'പൊട്ടിക്കാൻ ഒരു ടൈലിൽ തൊടൂ!',
+      reshuffled: 'ബോർഡ് മാറ്റിയിരിക്കുന്നു! ✨',
+      levelUp: (l) => `ലെവൽ അപ്പ്! Lv. ${l} 🎉`,
+      winTitle: 'ലെവൽ വിജയിച്ചു!',
+      winDesc: (l, s) => `അടിപൊളി! ലെവൽ ${l} — ${s} പോയിന്റുകൾ നേടി!`,
+      loseTitle: 'നീക്കങ്ങൾ കഴിഞ്ഞു!',
+      loseDesc: 'വീണ്ടും ശ്രമിക്കൂ അല്ലെങ്കിൽ +5 നീക്കം എടുക്കൂ.',
+      arcadeEndTitle: 'സമയം കഴിഞ്ഞു!',
+      arcadeEndDesc: (s, b) => `നിങ്ങളുടെ സ്കോർ: ${s}! മികച്ചത്: ${b}`,
+      dailyTitle: 'ദിവസ സമ്മാനം!',
+      dailyDesc: (d) => `സ്വാഗതം! ദിവസം ${d} സമ്മാനം തയ്യാറാണ്.`,
+      nextLevel: 'അടുത്ത ലെവൽ', retry: 'വീണ്ടും കളിക്കൂ', home: 'ഹോം', ok: 'സൂപ്പർ!',
+      comboWord: (c) => c >= 5 ? `ഫീവർ ×${c}` : `കോമ്പോ ×${c}`,
+      great: ['നല്ലത്!', 'മികച്ചത്!', 'സൂപ്പർ!', 'അടിപൊളി!', 'തകർത്തു!'],
+      ranks: ['തുടക്കക്കാരൻ', 'പോപ്പ് സുഹൃത്ത്', 'സ്റ്റാർ ബഡ്ഡി', 'ബബിൾ ഹീറോ', 'കോമ്പോ മാസ്റ്റർ', 'റെയിൻബോ താരം', 'സൂപ്പർ ലെജൻഡ്'],
+      mPop: (n) => `${n} ടൈലുകൾ പൊട്ടിക്കൂ`,
+      mCombo: (n) => `${n}× കോമ്പോ നേടൂ`,
+      mPower: (n) => `${n} പവർ-അപ്പ് ഉപയോഗിക്കൂ`,
+      themeNames: { meadow: 'സണ്ണി പുൽമേട്', ocean: 'കടൽത്തീരം', picnic: 'ബെറി പിക്നിക്', lantern: 'രാവിളക്ക്' },
+      badges: {
+        firstPop: ['ആദ്യ തീപ്പൊരി', 'ആദ്യ ടൈലുകൾ പൊട്ടിക്കൂ'],
+        bigGroup: ['വമ്പൻ പോപ്പ്', '6+ ടൈലുകൾ ഒരുമിച്ച്'],
+        combo5: ['കോമ്പോ താരം', '5× കോമ്പോ നേടൂ'],
+        stars10: ['നക്ഷത്ര ശേഖരം', '10 സ്റ്റാർ നേടൂ'],
+        coins500: ['കോയിൻ രാജാവ്', '500 കോയിൻ ശേഖരിക്കൂ'],
+        lvl5: ['ലെവൽ 5 ഹീറോ', 'ലെവൽ 5 എത്തൂ'],
+        arcade2k: ['സ്പീഡ് സ്റ്റാർ', 'ആർക്കേഡിൽ 2000 സ്കോർ'],
+        rainbow: ['റെയിൻബോ മാജിക്', 'റെയിൻബോ സ്റ്റാർ ഉപയോഗിക്കൂ']
+      }
+    }
+  };
+
+  /* ---------------- CUTE SVG ICONS (matches Play Store art!) ---------------- */
+  const TILE_SVGS = [
+    // 0: Berry (Coral Strawberry)
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M22 14 C26 6, 38 6, 42 14 C37 16, 33 14, 32 10 C31 14, 27 16, 22 14Z" fill="#2E9E5B"/>
+      <path d="M18 16 C22 11, 28 15, 32 19 C36 15, 42 11, 46 16 C41 21, 36 21, 32 22 C28 21, 23 21, 18 16Z" fill="#46C978"/>
+      <path d="M32 19 C46 19, 51 30, 46 43 C42 52, 37 56, 32 56 C27 56, 22 52, 18 43 C13 30, 18 19, 32 19Z" fill="#FFE8E6" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="2.5"/>
+      <ellipse cx="25" cy="36" rx="3" ry="3.6" fill="#3B1212"/>
+      <ellipse cx="39" cy="36" rx="3" ry="3.6" fill="#3B1212"/>
+      <circle cx="24" cy="34.7" r="1.2" fill="#FFF"/>
+      <circle cx="38" cy="34.7" r="1.2" fill="#FFF"/>
+      <path d="M28 43 Q32 47 36 43" fill="none" stroke="#3B1212" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="22" cy="48" r="1.6" fill="#FFD166"/>
+      <circle cx="42" cy="48" r="1.6" fill="#FFD166"/>
+      <circle cx="24" cy="26" r="1.5" fill="#FFD166"/>
+      <circle cx="40" cy="26" r="1.5" fill="#FFD166"/>
+    </svg>`,
+    // 1: Water Drop (Sky Blue)
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 10 C32 10, 50 29, 50 40 C50 50, 42 56, 32 56 C22 56, 14 50, 14 40 C14 29, 32 10, 32 10Z" fill="#E3F7FF" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="2.5"/>
+      <path d="M22 33 Q25 23 30 18" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+      <ellipse cx="25" cy="39" rx="3" ry="3.6" fill="#0B3252"/>
+      <ellipse cx="39" cy="39" rx="3" ry="3.6" fill="#0B3252"/>
+      <circle cx="24" cy="37.7" r="1.2" fill="#FFF"/>
+      <circle cx="38" cy="37.7" r="1.2" fill="#FFF"/>
+      <path d="M27 46 Q32 50 37 46" fill="none" stroke="#0B3252" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>`,
+    // 2: Leaf (Fresh Mint)
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M16 48 C14 26, 26 14, 50 14 C50 38, 38 50, 16 48Z" fill="#E8FFF1" fill-opacity="0.22" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M15 49 L25 39" stroke="#E9FFF2" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="27" cy="31" rx="2.9" ry="3.5" fill="#0F472E"/>
+      <ellipse cx="39" cy="31" rx="2.9" ry="3.5" fill="#0F472E"/>
+      <circle cx="26" cy="29.8" r="1.1" fill="#FFF"/>
+      <circle cx="38" cy="29.8" r="1.1" fill="#FFF"/>
+      <path d="M29 38 Q33 42 37 38" fill="none" stroke="#0F472E" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    // 3: Star (Golden Yellow)
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 9 L38.8 23.2 L54.4 25.3 L43 36.2 L45.8 51.7 L32 44.2 L18.2 51.7 L21 36.2 L9.6 25.3 L25.2 23.2 Z" fill="#FFFDF0" fill-opacity="0.3" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+      <ellipse cx="26" cy="33" rx="2.8" ry="3.4" fill="#5A3300"/>
+      <ellipse cx="38" cy="33" rx="2.8" ry="3.4" fill="#5A3300"/>
+      <circle cx="25" cy="31.8" r="1.1" fill="#FFF"/>
+      <circle cx="37" cy="31.8" r="1.1" fill="#FFF"/>
+      <path d="M28 40 Q32 44 36 40" fill="none" stroke="#5A3300" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`,
+    // 4: Sun (Warm Tangerine)
+    `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <g stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round">
+        <line x1="32" y1="8" x2="32" y2="14"/>
+        <line x1="32" y1="50" x2="32" y2="56"/>
+        <line x1="8" y1="32" x2="14" y2="32"/>
+        <line x1="50" y1="32" x2="56" y2="32"/>
+        <line x1="15" y1="15" x2="19.5" y2="19.5"/>
+        <line x1="44.5" y1="44.5" x2="49" y2="49"/>
+        <line x1="49" y1="15" x2="44.5" y2="19.5"/>
+        <line x1="19.5" y1="44.5" x2="15" y2="49"/>
+      </g>
+      <circle cx="32" cy="32" r="15.5" fill="#FFF3E0" fill-opacity="0.28" stroke="#FFFFFF" stroke-width="2.5"/>
+      <ellipse cx="26.5" cy="30.5" rx="2.6" ry="3.2" fill="#5E2600"/>
+      <ellipse cx="37.5" cy="30.5" rx="2.6" ry="3.2" fill="#5E2600"/>
+      <circle cx="25.6" cy="29.4" r="1" fill="#FFF"/>
+      <circle cx="36.6" cy="29.4" r="1" fill="#FFF"/>
+      <path d="M27.5 37.5 Q32 41.5 36.5 37.5" fill="none" stroke="#5E2600" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`
+  ];
+
+  const TILE_COLORS = ['#F0524B', '#289DE8', '#30C47E', '#FFC832', '#F78A32'];
+
+  /* ---------------- THEMES & BADGES ---------------- */
+  const THEMES = [
+    { id: 'meadow', cost: 0, bg: 'linear-gradient(135deg,#DFF4F5,#FBEBD2)', dots: ['#F0524B','#289DE8','#30C47E'] },
+    { id: 'ocean', cost: 150, bg: 'linear-gradient(135deg,#B8E8FA,#F8E7C9)', dots: ['#1B6E8C','#289DE8','#FFC832'] },
+    { id: 'picnic', cost: 250, bg: 'linear-gradient(135deg,#FFDAD0,#DDF5E6)', dots: ['#D94E5A','#F78A32','#30C47E'] },
+    { id: 'lantern', cost: 400, bg: 'linear-gradient(135deg,#143642,#2A5E6A)', dots: ['#F2A83B','#FFE169','#52C2FF'] }
+  ];
+
+  const BADGE_DEFS = [
+    { id: 'firstPop', icon: '✨' },
+    { id: 'bigGroup', icon: '💥' },
+    { id: 'combo5', icon: '🔥' },
+    { id: 'stars10', icon: '🌟' },
+    { id: 'coins500', icon: '🪙' },
+    { id: 'lvl5', icon: '🏆' },
+    { id: 'arcade2k', icon: '⚡' },
+    { id: 'rainbow', icon: '🌈' }
+  ];
+
+  /* ---------------- PERSISTENT SAVE ---------------- */
+  const SAVE_KEY = 'starpop_save_v1';
+  const todayStr = () => new Date().toISOString().slice(0, 10);
+
+  function defaultSave() {
+    return {
+      lang: 'en',
+      sound: true,
+      xp: 0,
+      playerLevel: 1,
+      coins: 120,
+      advLevel: 1,
+      totalStars: 0,
+      arcadeBest: 0,
+      theme: 'meadow',
+      unlockedThemes: ['meadow'],
+      themesBundleOwned: false,
+      vip: false,
+      badges: {},
+      streakDay: 1,
+      lastDailyClaim: '',
+      totalPopped: 0,
+      missionDate: todayStr(),
+      missions: [
+        { id: 'pop', icon: '🫧', target: 40, progress: 0, rewardCoins: 45, rewardXp: 40, claimed: false },
+        { id: 'combo', icon: '🔥', target: 4, progress: 0, rewardCoins: 60, rewardXp: 55, claimed: false },
+        { id: 'power', icon: '🚀', target: 2, progress: 0, rewardCoins: 70, rewardXp: 60, claimed: false }
+      ]
+    };
+  }
+
+  let save = loadSave();
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return defaultSave();
+      const parsed = Object.assign(defaultSave(), JSON.parse(raw));
+      if (parsed.missionDate !== todayStr()) {
+        parsed.missionDate = todayStr();
+        parsed.missions = defaultSave().missions;
+      }
+      return parsed;
+    } catch {
+      return defaultSave();
+    }
+  }
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
+  }
+
+  /* ---------------- WEB AUDIO + HAPTICS ---------------- */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  }
+  function playTone(freq, dur = 0.12, type = 'sine', vol = 0.12, slide = 0) {
+    if (!save.sound) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(60, freq + slide), now + dur);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch {}
+  }
+  const PENTATONIC = [392, 440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+  function sfxPop(combo = 1, count = 2) {
+    const f = PENTATONIC[Math.min(PENTATONIC.length - 1, Math.max(0, combo - 1))];
+    playTone(f, 0.13, 'triangle', 0.16, 120);
+    if (count >= 5) setTimeout(() => playTone(f * 1.25, 0.18, 'sine', 0.12, 140), 55);
+  }
+  function sfxBlast() {
+    playTone(170, 0.25, 'sawtooth', 0.12, -100);
+    playTone(480, 0.22, 'triangle', 0.10, -240);
+  }
+  function sfxRainbow() {
+    [523, 659, 784, 1046, 1318].forEach((n, i) => setTimeout(() => playTone(n, 0.18, 'sine', 0.11, 40), i * 50));
+  }
+  function sfxClick() { playTone(560, 0.06, 'sine', 0.07, 90); }
+  function sfxCoin() {
+    playTone(880, 0.09, 'sine', 0.11, 0);
+    setTimeout(() => playTone(1174, 0.16, 'sine', 0.11, 0), 75);
+  }
+  function sfxWin() {
+    [523, 659, 784, 1046].forEach((n, i) => setTimeout(() => playTone(n, 0.24, 'triangle', 0.14, 0), i * 95));
+  }
+  function sfxLose() {
+    [392, 349, 311, 261].forEach((n, i) => setTimeout(() => playTone(n, 0.22, 'triangle', 0.11, -15), i * 110));
+  }
+  function haptic(ms = 14) {
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === 'function') {
+        window.AndroidBridge.vibrate(ms);
+      } else if (navigator.vibrate) {
+        navigator.vibrate(ms);
+      }
+    } catch {}
+  }
+
+  /* ---------------- UI HELPERS ---------------- */
+  const $ = (id) => document.getElementById(id);
+  const t = () => I18N[save.lang];
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function xpNeeded(lv) { return 80 + (lv - 1) * 45; }
+  function addXP(amount) {
+    save.xp += amount;
+    let leveled = false;
+    while (save.xp >= xpNeeded(save.playerLevel)) {
+      save.xp -= xpNeeded(save.playerLevel);
+      save.playerLevel++;
+      save.coins += 50;
+      leveled = true;
+    }
+    if (leveled) {
+      sfxWin();
+      fireConfetti(90);
+      showToast(t().levelUp(save.playerLevel));
+    }
+    persist();
+    renderHeader();
+  }
+
+  function unlockBadge(id) {
+    if (save.badges[id]) return;
+    save.badges[id] = true;
+    save.coins += 35;
+    persist();
+    const info = t().badges[id];
+    if (info) showToast(`🏅 ${info[0]} (+35 🪙)`);
+    renderHeader();
+  }
+
+  function checkPassiveBadges() {
+    if (save.totalStars >= 10) unlockBadge('stars10');
+    if (save.coins >= 500) unlockBadge('coins500');
+    if (save.advLevel >= 5) unlockBadge('lvl5');
+  }
+
+  function bumpMission(id, delta, isMax = false) {
+    const m = save.missions.find(x => x.id === id);
+    if (!m || m.claimed) return;
+    if (isMax) m.progress = Math.max(m.progress, delta);
+    else m.progress += delta;
+    if (m.progress > m.target) m.progress = m.target;
+    persist();
+    updateMissionDot();
+  }
+
+  function updateMissionDot() {
+    const hasClaim = save.missions.some(m => !m.claimed && m.progress >= m.target);
+    $('missionDot').style.display = hasClaim ? 'block' : 'none';
+  }
+
+  /* ---------------- CONFETTI CANVAS ---------------- */
+  const confCanvas = $('confettiCanvas');
+  const confCtx = confCanvas.getContext('2d');
+  let confetti = [];
+  let confRaf = null;
+  function resizeConfetti() {
+    confCanvas.width = window.innerWidth;
+    confCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeConfetti);
+  resizeConfetti();
+
+  function fireConfetti(count = 75) {
+    const colors = ['#FF6B6B', '#FFD166', '#38B57C', '#4EA8DE', '#F78A32', '#FFFFFF'];
+    for (let i = 0; i < count; i++) {
+      confetti.push({
+        x: window.innerWidth * (0.2 + Math.random() * 0.6),
+        y: window.innerHeight * 0.25,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -5 - Math.random() * 8,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        color: colors[i % colors.length],
+        life: 75 + Math.random() * 40
+      });
+    }
+    if (!confRaf) confRaf = requestAnimationFrame(stepConfetti);
+  }
+  function stepConfetti() {
+    confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    confetti = confetti.filter(p => p.life > 0);
+    for (const p of confetti) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.26;
+      p.rot += p.vr;
+      p.life--;
+      confCtx.save();
+      confCtx.translate(p.x, p.y);
+      confCtx.rotate(p.rot);
+      confCtx.fillStyle = p.color;
+      confCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      confCtx.restore();
+    }
+    if (confetti.length) confRaf = requestAnimationFrame(stepConfetti);
+    else confRaf = null;
+  }
+
+  /* ---------------- RENDER CHROME & SCREENS ---------------- */
+  function renderHeader() {
+    const dict = t();
+    $('lvOrb').textContent = save.playerLevel;
+    const need = xpNeeded(save.playerLevel);
+    const rankIdx = Math.min(dict.ranks.length - 1, Math.floor((save.playerLevel - 1) / 2));
+    $('rankTitle').textContent = `${save.vip ? '👑 ' : ''}${dict.ranks[rankIdx]} · ${save.xp}/${need} XP`;
+    $('xpFill').style.width = `${Math.min(100, Math.round((save.xp / need) * 100))}%`;
+    $('coinVal').textContent = save.coins;
+    $('soundBtn').textContent = save.sound ? '🔊' : '🔇';
+    $('langBtn').textContent = save.lang === 'en' ? 'മ' : 'EN';
+    document.body.setAttribute('data-theme', save.theme);
+  }
+
+  function renderStrings() {
+    const d = t();
+    $('heroSub').textContent = d.heroSub;
+    $('lblLevel').textContent = d.level;
+    $('lblStars').textContent = d.stars;
+    $('lblBest').textContent = d.best;
+    $('statLevel').textContent = save.advLevel;
+    $('statStars').textContent = save.totalStars;
+    $('statBest').textContent = save.arcadeBest;
+    $('advTitle').textContent = d.playAdv(save.advLevel);
+    $('advDesc').textContent = d.advDesc;
+    $('arcTitle').textContent = d.arcTitle;
+    $('arcDesc').textContent = d.arcDesc;
+    $('zenTitle').textContent = d.zenTitle;
+    $('zenDesc').textContent = d.zenDesc;
+    $('mg1').textContent = d.mg1; $('mg2').textContent = d.mg2; $('mg3').textContent = d.mg3; $('mg4').textContent = d.mg4;
+    $('txtHammer').textContent = d.hammer;
+    $('txtShuffle').textContent = d.shuffle;
+    $('txtExtra').textContent = game.mode === 'arcade' ? d.extraTime : d.extra;
+    $('hudScoreLbl').textContent = d.score;
+    $('missionsTitle').textContent = d.missionsTitle;
+    $('badgesTitle').textContent = d.badgesTitle;
+    $('storeTitle').textContent = d.storeTitle;
+    $('storeSub').textContent = d.storeSub;
+    $('themesTitle').textContent = d.themesTitle;
+    $('privacyTitle').textContent = d.privacyTitle;
+    $('privacyDesc').textContent = d.privacyDesc;
+    $('navHome').textContent = d.navHome;
+    $('navMissions').textContent = d.navMissions;
+    $('navShop').textContent = d.navShop;
+    $('navQuick').textContent = d.navQuick;
+
+    const canClaim = save.lastDailyClaim !== todayStr();
+    const dailyBtn = $('dailyBtn');
+    dailyBtn.classList.toggle('claimable', canClaim);
+    const reward = dailyRewardAmount(save.streakDay);
+    $('dailyTxt').textContent = canClaim ? d.claimDaily(reward) : d.dayStreak(save.streakDay);
+    updateMissionDot();
+  }
+
+  function dailyRewardAmount(day) {
+    const table = [30, 50, 75, 100, 140, 190, 300];
+    return table[Math.min(table.length - 1, Math.max(0, day - 1))];
+  }
+
+  function renderMissions() {
+    const d = t();
+    const list = $('missionsList');
+    list.innerHTML = '';
+    for (const m of save.missions) {
+      const done = m.progress >= m.target;
+      const label = m.id === 'pop' ? d.mPop(m.target) : m.id === 'combo' ? d.mCombo(m.target) : d.mPower(m.target);
+      const pct = Math.min(100, Math.round((m.progress / m.target) * 100));
+      const row = document.createElement('div');
+      row.className = 'quest-item';
+      row.innerHTML = `
+        <div class="quest-icon">${m.icon}</div>
+        <div class="quest-info">
+          <div class="quest-name">${label}</div>
+          <div class="quest-prog-bar"><div class="quest-prog-fill" style="width:${pct}%"></div></div>
+          <div class="quest-meta">${m.progress}/${m.target} · +${m.rewardCoins} 🪙 · +${m.rewardXp} XP</div>
+        </div>
+      `;
+      const btn = document.createElement('button');
+      if (m.claimed) {
+        btn.className = 'pill-btn muted';
+        btn.textContent = d.claimed;
+      } else if (done) {
+        btn.className = 'pill-btn gold';
+        btn.textContent = d.claim;
+        btn.onclick = () => {
+          m.claimed = true;
+          save.coins += m.rewardCoins;
+          sfxCoin();
+          haptic(25);
+          fireConfetti(45);
+          addXP(m.rewardXp);
+          checkPassiveBadges();
+          renderMissions();
+          renderStrings();
+        };
+      } else {
+        btn.className = 'pill-btn muted';
+        btn.textContent = `${pct}%`;
+      }
+      row.appendChild(btn);
+      list.appendChild(row);
+    }
+
+    // Badges
+    const grid = $('badgesGrid');
+    grid.innerHTML = '';
+    let unlockedCount = 0;
+    for (const b of BADGE_DEFS) {
+      const un = !!save.badges[b.id];
+      if (un) unlockedCount++;
+      const [name, desc] = d.badges[b.id];
+      const card = document.createElement('div');
+      card.className = 'badge-card' + (un ? ' unlocked' : '');
+      card.innerHTML = `<div class="badge-emoji">${b.icon}</div><div class="badge-name">${name}</div><div class="badge-desc">${desc}</div>`;
+      grid.appendChild(card);
+    }
+    $('badgesCount').textContent = `${unlockedCount}/${BADGE_DEFS.length}`;
+  }
+
+  const IAP_PACKS = [
+    { id: 'starpop_coins_500', icon: '🪙', price: '₹29', oneTime: false },
+    { id: 'starpop_themes_all', icon: '🎨', price: '₹49', oneTime: true },
+    { id: 'starpop_vip_bundle', icon: '👑', price: '₹99', oneTime: true }
+  ];
+
+  function grantProduct(productId) {
+    const d = t();
+    if (productId === 'starpop_coins_500') {
+      save.coins += 600;
+    } else if (productId === 'starpop_themes_all') {
+      save.themesBundleOwned = true;
+      THEMES.forEach(th => { if (!save.unlockedThemes.includes(th.id)) save.unlockedThemes.push(th.id); });
+    } else if (productId === 'starpop_vip_bundle') {
+      save.vip = true;
+      save.themesBundleOwned = true;
+      save.coins += 1500;
+      THEMES.forEach(th => { if (!save.unlockedThemes.includes(th.id)) save.unlockedThemes.push(th.id); });
+    }
+    persist();
+    checkPassiveBadges();
+    sfxWin();
+    fireConfetti(90);
+    renderHeader();
+    renderShop();
+    const label = d.iap[productId]?.[0] || productId;
+    showToast(d.buySuccess(label));
+  }
+
+  // Native Google Play Billing callback (invoked by MainActivity when Play Billing completes)
+  window.onStarPopPurchaseSuccess = function(productId) {
+    grantProduct(productId);
+  };
+
+  function openParentsGate(onPassed) {
+    const d = t();
+    const a = 3 + Math.floor(Math.random() * 5);
+    const b = 2 + Math.floor(Math.random() * 5);
+    const ans = a + b;
+    const opts = [ans];
+    while (opts.length < 3) {
+      const fake = ans + (Math.random() < 0.5 ? 1 : -1) * (1 + Math.floor(Math.random() * 3));
+      if (fake > 0 && !opts.includes(fake)) opts.push(fake);
+    }
+    opts.sort(() => Math.random() - 0.5);
+    openModal({
+      stars: '🔒',
+      title: d.parentTitle,
+      desc: d.parentDesc(a, b),
+      rewards: [],
+      actions: opts.map(v => ({
+        label: String(v),
+        variant: 'primary',
+        onClick: () => {
+          if (v === ans) setTimeout(onPassed, 120);
+          else showToast(d.parentWrong);
+        }
+      }))
+    });
+  }
+
+  function startIapPurchase(pack) {
+    const d = t();
+    openParentsGate(() => {
+      // Real Google Play Billing path (when integrated & published on Play Store)
+      if (window.AndroidBilling && typeof window.AndroidBilling.purchaseProduct === 'function') {
+        try {
+          window.AndroidBilling.purchaseProduct(pack.id);
+          return;
+        } catch {}
+      }
+      // Safe demo mode for browser preview & test APK
+      const [name] = d.iap[pack.id];
+      openModal({
+        stars: pack.icon,
+        title: d.demoBuyTitle,
+        desc: d.demoBuyDesc(name, pack.price),
+        rewards: [pack.price],
+        actions: [
+          { label: d.cancel, variant: 'muted', onClick: () => {} },
+          { label: d.demoBuyBtn, variant: 'gold', onClick: () => grantProduct(pack.id) }
+        ]
+      });
+    });
+  }
+
+  function renderShop() {
+    const d = t();
+    const iapList = $('iapList');
+    if (iapList) {
+      iapList.innerHTML = '';
+      for (const pack of IAP_PACKS) {
+        const [title, desc] = d.iap[pack.id];
+        const isOwned = (pack.id === 'starpop_themes_all' && save.themesBundleOwned)
+          || (pack.id === 'starpop_vip_bundle' && save.vip);
+        const row = document.createElement('div');
+        row.className = 'quest-item';
+        row.innerHTML = `
+          <div class="quest-icon">${pack.icon}</div>
+          <div class="quest-info">
+            <div class="quest-name">${title}</div>
+            <div class="quest-meta">${desc}</div>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        if (isOwned) {
+          btn.className = 'pill-btn muted';
+          btn.textContent = d.owned;
+        } else {
+          btn.className = 'pill-btn gold';
+          btn.textContent = pack.price;
+          btn.onclick = () => { sfxClick(); startIapPurchase(pack); };
+        }
+        row.appendChild(btn);
+        iapList.appendChild(row);
+      }
+    }
+
+    const grid = $('themesGrid');
+    grid.innerHTML = '';
+    for (const th of THEMES) {
+      const owned = save.unlockedThemes.includes(th.id);
+      const eq = save.theme === th.id;
+      const card = document.createElement('div');
+      card.className = 'theme-card' + (eq ? ' equipped' : '');
+      card.innerHTML = `
+        <div class="theme-swatch" style="background:${th.bg}">
+          ${th.dots.map(c => `<span class="swatch-dot" style="background:${c}"></span>`).join('')}
+        </div>
+        <div class="theme-name">${d.themeNames[th.id]}</div>
+      `;
+      const btn = document.createElement('button');
+      if (eq) {
+        btn.className = 'pill-btn muted';
+        btn.textContent = d.equipped;
+      } else if (owned) {
+        btn.className = 'pill-btn';
+        btn.textContent = d.equip;
+        btn.onclick = () => {
+          sfxClick();
+          save.theme = th.id;
+          persist();
+          renderHeader();
+          renderShop();
+        };
+      } else {
+        btn.className = 'pill-btn gold';
+        btn.textContent = `🪙 ${th.cost}`;
+        btn.onclick = () => {
+          if (save.coins < th.cost) { showToast(d.needCoins); return; }
+          save.coins -= th.cost;
+          save.unlockedThemes.push(th.id);
+          save.theme = th.id;
+          persist();
+          sfxCoin();
+          fireConfetti(50);
+          renderHeader();
+          renderShop();
+        };
+      }
+      card.appendChild(btn);
+      grid.appendChild(card);
+    }
+  }
+
+  function switchScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $('screen-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    $('bottomNav').style.display = name === 'game' ? 'none' : 'grid';
+    if (name !== 'game') stopArcadeTimer();
+    if (name === 'missions') renderMissions();
+    if (name === 'shop') renderShop();
+    if (name === 'home') renderStrings();
+  }
+
+  /* ---------------- MODAL ---------------- */
+  function openModal({ stars = '', title, desc, rewards = [], actions = [] }) {
+    $('modalStars').textContent = stars;
+    $('modalStars').style.display = stars ? 'block' : 'none';
+    $('modalTitle').textContent = title;
+    $('modalDesc').textContent = desc;
+    const rw = $('modalRewards');
+    rw.innerHTML = rewards.map(r => `<span class="reward-chip">${r}</span>`).join('');
+    const ac = $('modalActions');
+    ac.innerHTML = '';
+    for (const a of actions) {
+      const btn = document.createElement('button');
+      btn.className = 'pill-btn' + (a.variant === 'gold' ? ' gold' : a.variant === 'muted' ? ' muted' : '');
+      btn.textContent = a.label;
+      btn.onclick = () => { closeModal(); a.onClick(); };
+      ac.appendChild(btn);
+    }
+    $('modalBackdrop').classList.add('open');
+  }
+  function closeModal() { $('modalBackdrop').classList.remove('open'); }
+
+  /* ---------------- GAME ENGINE ---------------- */
+  const SIZE = 7;
+  const game = {
+    mode: 'adventure', // 'adventure' | 'arcade' | 'zen'
+    level: 1,
+    colors: 4,
+    movesLeft: 18,
+    timeLeft: 60,
+    timerId: null,
+    score: 0,
+    combo: 0,
+    comboResetAt: 0,
+    busy: false,
+    over: false,
+    hammerMode: false,
+    goals: [], // [{ color, need, have }]
+    grid: [],  // [r][c] = tileObj | null
+    nextId: 1,
+    hintTimer: null,
+    previewSet: new Set()
+  };
+
+  const boardGridEl = $('boardGrid');
+  const boardFrameEl = $('boardFrame');
+  const fxCanvas = $('fxCanvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let particles = [];
+  let fxRaf = null;
+
+  function resizeFx() {
+    const rect = boardFrameEl.getBoundingClientRect();
+    fxCanvas.width = rect.width || 360;
+    fxCanvas.height = rect.height || 360;
+  }
+  window.addEventListener('resize', resizeFx);
+
+  function spawnParticles(r, c, color, count = 9) {
+    const w = fxCanvas.width;
+    const h = fxCanvas.height;
+    const innerPad = 10;
+    const cellW = (w - innerPad * 2) / SIZE;
+    const cellH = (h - innerPad * 2) / SIZE;
+    const cx = innerPad + (c + 0.5) * cellW;
+    const cy = innerPad + (r + 0.5) * cellH;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.8 + Math.random() * 4.8;
+      particles.push({
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        r: 3 + Math.random() * 4.5,
+        color,
+        life: 24 + Math.random() * 14,
+        maxLife: 38
+      });
+    }
+    if (!fxRaf) fxRaf = requestAnimationFrame(stepFx);
+  }
+  function stepFx() {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.22;
+      p.life--;
+      fxCtx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+    if (particles.length) fxRaf = requestAnimationFrame(stepFx);
+    else fxRaf = null;
+  }
+
+  function showFloatText(r, c, text, big = false) {
+    const el = document.createElement('div');
+    el.className = 'float-pop' + (big ? ' big' : '');
+    el.textContent = text;
+    el.style.left = `${((c + 0.5) / SIZE) * 100}%`;
+    el.style.top = `${((r + 0.5) / SIZE) * 100}%`;
+    boardGridEl.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  function showBeam(isRow, index) {
+    const el = document.createElement('div');
+    el.className = 'beam-fx';
+    if (isRow) {
+      el.style.left = '0'; el.style.right = '0';
+      el.style.top = `${(index / SIZE) * 100 + 3}%`;
+      el.style.height = `${100 / SIZE - 6}%`;
+    } else {
+      el.style.top = '0'; el.style.bottom = '0';
+      el.style.left = `${(index / SIZE) * 100 + 3}%`;
+      el.style.width = `${100 / SIZE - 6}%`;
+    }
+    boardGridEl.appendChild(el);
+    setTimeout(() => el.remove(), 300);
+  }
+
+  function buildLevelConfig(lv) {
+    const colors = lv <= 2 ? 4 : 5;
+    const moves = Math.max(15, 22 - Math.floor((lv - 1) / 4));
+    const goalCount = lv <= 2 ? 2 : 3;
+    const chosen = [];
+    const pool = [0, 1, 2, 3, 4].slice(0, colors);
+    for (let i = 0; i < goalCount; i++) {
+      const pickIdx = (lv + i * 2) % pool.length;
+      const color = pool.splice(pickIdx, 1)[0];
+      const need = Math.min(34, 10 + lv * 2 + (i === 0 ? 2 : 0));
+      chosen.push({ color, need, have: 0 });
+    }
+    return { colors, moves, goals: chosen };
+  }
+
+  function createTileEl(tile) {
+    const el = document.createElement('div');
+    el.className = `tile-el tile-${tile.color}`;
+    el.dataset.id = tile.id;
+    el.style.width = `${100 / SIZE}%`;
+    el.style.height = `${100 / SIZE}%`;
+    el.style.left = `${(tile.c / SIZE) * 100}%`;
+    el.style.top = `${(-1.2 / SIZE) * 100}%`;
+    updateTileVisual(el, tile);
+
+    el.addEventListener('pointerenter', () => {
+      if (game.busy || game.over || game.hammerMode) return;
+      highlightCluster(tile.r, tile.c);
+    });
+    el.addEventListener('pointerleave', clearHighlight);
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      onTileTap(tile.r, tile.c);
+    });
+    tile.el = el;
+    boardGridEl.appendChild(el);
+    requestAnimationFrame(() => positionTileEl(tile));
+  }
+
+  function updateTileVisual(el, tile) {
+    el.className = `tile-el tile-${tile.color}`;
+    if (tile.power) el.classList.add(`power-${tile.power}`);
+    let badge = '';
+    if (tile.power === 'row') badge = '↔';
+    else if (tile.power === 'col') badge = '↕';
+    else if (tile.power === 'bomb') badge = '💣';
+    else if (tile.power === 'rainbow') badge = '🌈';
+    el.innerHTML = `<div class="tile-inner">${tile.power === 'rainbow' ? '' : TILE_SVGS[tile.color]}${badge ? `<span class="power-badge">${badge}</span>` : ''}</div>`;
+  }
+
+  function positionTileEl(tile) {
+    if (!tile || !tile.el) return;
+    tile.el.style.left = `${(tile.c / SIZE) * 100}%`;
+    tile.el.style.top = `${(tile.r / SIZE) * 100}%`;
+  }
+
+  function randomColor() { return Math.floor(Math.random() * game.colors); }
+
+  function renderBoardSlots() {
+    boardGridEl.innerHTML = '';
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const s = document.createElement('div');
+        s.className = 'grid-slot';
+        s.style.width = `${100 / SIZE}%`;
+        s.style.height = `${100 / SIZE}%`;
+        s.style.left = `${(c / SIZE) * 100}%`;
+        s.style.top = `${(r / SIZE) * 100}%`;
+        s.innerHTML = '<div class="grid-slot-inner"></div>';
+        boardGridEl.appendChild(s);
+      }
+    }
+  }
+
+  function startGame(mode) {
+    stopArcadeTimer();
+    game.mode = mode;
+    game.score = 0;
+    game.combo = 0;
+    game.busy = false;
+    game.over = false;
+    game.hammerMode = false;
+    boardFrameEl.classList.remove('hammer-mode');
+    $('boostHammerBtn').classList.remove('active-tool');
+
+    if (mode === 'adventure') {
+      game.level = save.advLevel;
+      const cfg = buildLevelConfig(game.level);
+      game.colors = cfg.colors;
+      game.movesLeft = cfg.moves;
+      game.goals = cfg.goals;
+      $('modePill').textContent = `${t().level} ${game.level}`;
+      $('hudLeftLbl').textContent = t().moves;
+      $('boostMovesBtn').style.display = 'flex';
+      $('txtExtra').textContent = t().extra;
+    } else if (mode === 'arcade') {
+      game.colors = 5;
+      game.timeLeft = 60;
+      game.goals = [];
+      $('modePill').textContent = t().arcTitle;
+      $('hudLeftLbl').textContent = t().time;
+      $('boostMovesBtn').style.display = 'flex';
+      $('txtExtra').textContent = t().extraTime;
+    } else {
+      game.colors = 4;
+      game.goals = [];
+      $('modePill').textContent = t().zenTitle;
+      $('hudLeftLbl').textContent = t().endless;
+      $('boostMovesBtn').style.display = 'none';
+    }
+
+    switchScreen('game');
+    resizeFx();
+    renderBoardSlots();
+    game.grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const tile = { id: game.nextId++, r, c, color: randomColor(), power: null, el: null };
+        game.grid[r][c] = tile;
+        createTileEl(tile);
+      }
+    }
+    ensurePlayableMove();
+    updateHud();
+    scheduleHint();
+    if (mode === 'arcade') startArcadeTimer();
+  }
+
+  function startArcadeTimer() {
+    stopArcadeTimer();
+    game.timerId = setInterval(() => {
+      if (game.over) return;
+      game.timeLeft = Math.max(0, game.timeLeft - 1);
+      updateHud();
+      if (game.timeLeft === 0) finishArcade();
+    }, 1000);
+  }
+  function stopArcadeTimer() {
+    if (game.timerId) { clearInterval(game.timerId); game.timerId = null; }
+  }
+
+  function updateHud() {
+    const d = t();
+    $('hudScoreVal').textContent = game.score;
+    const leftVal = $('hudLeftVal');
+    if (game.mode === 'adventure') {
+      leftVal.textContent = game.movesLeft;
+      leftVal.classList.toggle('urgent', game.movesLeft <= 4);
+    } else if (game.mode === 'arcade') {
+      leftVal.textContent = game.timeLeft;
+      leftVal.classList.toggle('urgent', game.timeLeft <= 10);
+    } else {
+      leftVal.textContent = '∞';
+      leftVal.classList.remove('urgent');
+    }
+
+    const gr = $('goalsRow');
+    gr.innerHTML = '';
+    if (game.mode === 'adventure') {
+      for (const g of game.goals) {
+        const rem = Math.max(0, g.need - g.have);
+        const pill = document.createElement('div');
+        pill.className = 'goal-pill' + (rem === 0 ? ' done' : '');
+        pill.innerHTML = `<span style="width:20px;height:20px;display:inline-flex;border-radius:6px;background:${TILE_COLORS[g.color]};padding:2px;">${TILE_SVGS[g.color]}</span><span>${rem === 0 ? '✓' : rem}</span>`;
+        gr.appendChild(pill);
+      }
+    } else if (game.mode === 'arcade') {
+      const pill = document.createElement('div');
+      pill.className = 'goal-pill';
+      pill.textContent = `🏆 ${save.arcadeBest}`;
+      gr.appendChild(pill);
+    } else {
+      const pill = document.createElement('div');
+      pill.className = 'goal-pill';
+      pill.textContent = `🫧 ${save.totalPopped}`;
+      gr.appendChild(pill);
+    }
+
+    const cb = $('comboBadge');
+    if (game.combo >= 2) {
+      cb.textContent = `🔥 ${d.comboWord(game.combo)}`;
+      cb.classList.add('show');
+    } else {
+      cb.classList.remove('show');
+    }
+  }
+
+  function getCluster(sr, sc) {
+    const start = game.grid[sr]?.[sc];
+    if (!start) return [];
+    const target = start.color;
+    const stack = [[sr, sc]];
+    const seen = new Set([`${sr},${sc}`]);
+    const out = [];
+    while (stack.length) {
+      const [r, c] = stack.pop();
+      const tile = game.grid[r]?.[c];
+      if (!tile || tile.color !== target) continue;
+      out.push(tile);
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        const k = `${nr},${nc}`;
+        if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && !seen.has(k)) {
+          seen.add(k);
+          stack.push([nr, nc]);
+        }
+      }
+    }
+    return out;
+  }
+
+  function clearHighlight() {
+    boardGridEl.querySelectorAll('.tile-el.preview').forEach(el => el.classList.remove('preview'));
+  }
+  function highlightCluster(r, c) {
+    clearHighlight();
+    const tile = game.grid[r]?.[c];
+    if (!tile) return;
+    if (tile.power) {
+      tile.el?.classList.add('preview');
+      return;
+    }
+    const cl = getCluster(r, c);
+    if (cl.length >= 2) cl.forEach(x => x.el?.classList.add('preview'));
+  }
+
+  function clearHints() {
+    boardGridEl.querySelectorAll('.tile-el.hint').forEach(el => el.classList.remove('hint'));
+  }
+  function scheduleHint() {
+    clearTimeout(game.hintTimer);
+    clearHints();
+    game.hintTimer = setTimeout(() => {
+      if (game.over || game.busy) return;
+      const move = findBestMove();
+      if (move) move.forEach(x => x.el?.classList.add('hint'));
+    }, 4500);
+  }
+
+  function findBestMove() {
+    let best = null;
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const tile = game.grid[r][c];
+        if (!tile) continue;
+        if (tile.power) return [tile];
+        const cl = getCluster(r, c);
+        if (cl.length >= 2 && (!best || cl.length > best.length)) best = cl;
+      }
+    }
+    return best;
+  }
+
+  function ensurePlayableMove() {
+    if (findBestMove()) return;
+    shuffleBoard(false);
+  }
+
+  function shuffleBoard(withToast = true) {
+    const tiles = [];
+    for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (game.grid[r][c]) tiles.push(game.grid[r][c]);
+    // Fisher-Yates colors
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = tiles[i].color;
+      tiles[i].color = tiles[j].color;
+      tiles[j].color = tmp;
+    }
+    // Force at least one pair
+    if (game.grid[3][3] && game.grid[3][4]) game.grid[3][4].color = game.grid[3][3].color;
+    tiles.forEach(tile => updateTileVisual(tile.el, tile));
+    if (withToast) { sfxClick(); showToast(t().reshuffled); }
+  }
+
+  function onTileTap(r, c) {
+    if (game.busy || game.over) return;
+    const tile = game.grid[r]?.[c];
+    if (!tile) return;
+
+    clearHints();
+    clearHighlight();
+
+    // Hammer booster
+    if (game.hammerMode) {
+      game.hammerMode = false;
+      boardFrameEl.classList.remove('hammer-mode');
+      $('boostHammerBtn').classList.remove('active-tool');
+      save.coins -= 25;
+      persist();
+      renderHeader();
+      executePop([tile], r, c, null, false);
+      return;
+    }
+
+    // Power-up direct tap!
+    if (tile.power) {
+      const consumeMove = game.mode === 'adventure';
+      if (consumeMove) game.movesLeft = Math.max(0, game.movesLeft - 1);
+      executePop([tile], r, c, null, true);
+      return;
+    }
+
+    const cluster = getCluster(r, c);
+    if (cluster.length < 2) {
+      playTone(210, 0.08, 'sine', 0.07, -30);
+      haptic(8);
+      if (tile.el) {
+        tile.el.style.transform = 'translateX(-4px)';
+        setTimeout(() => { if (tile.el) tile.el.style.transform = 'translateX(4px)'; }, 60);
+        setTimeout(() => { if (tile.el) tile.el.style.transform = ''; }, 120);
+      }
+      scheduleHint();
+      return;
+    }
+
+    // Decide power-up creation!
+    let spawnPower = null;
+    if (cluster.length >= 9) spawnPower = 'rainbow';
+    else if (cluster.length >= 7) spawnPower = 'bomb';
+    else if (cluster.length >= 5) spawnPower = Math.random() < 0.5 ? 'row' : 'col';
+
+    if (game.mode === 'adventure') game.movesLeft = Math.max(0, game.movesLeft - 1);
+    executePop(cluster, r, c, spawnPower, false);
+  }
+
+  function executePop(initialTiles, tapR, tapC, spawnPower, triggeredPower) {
+    game.busy = true;
+    const now = Date.now();
+    game.combo = (now < game.comboResetAt) ? game.combo + 1 : 1;
+    game.comboResetAt = now + 2600;
+
+    // Expand chain reactions from power-ups!
+    const toRemove = new Set();
+    const queue = [...initialTiles];
+    const processedPowers = new Set();
+    let powerCountUsed = 0;
+
+    while (queue.length) {
+      const cur = queue.shift();
+      if (!cur) continue;
+      const key = `${cur.r},${cur.c}`;
+      if (!toRemove.has(key)) toRemove.add(key);
+
+      if (cur.power && !processedPowers.has(key)) {
+        processedPowers.add(key);
+        powerCountUsed++;
+        if (cur.power === 'row') {
+          showBeam(true, cur.r);
+          sfxBlast();
+          for (let c = 0; c < SIZE; c++) if (game.grid[cur.r][c]) queue.push(game.grid[cur.r][c]);
+        } else if (cur.power === 'col') {
+          showBeam(false, cur.c);
+          sfxBlast();
+          for (let r = 0; r < SIZE; r++) if (game.grid[r][cur.c]) queue.push(game.grid[r][cur.c]);
+        } else if (cur.power === 'bomb') {
+          sfxBlast();
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            const nr = cur.r + dr, nc = cur.c + dc;
+            if (game.grid[nr]?.[nc]) queue.push(game.grid[nr][nc]);
+          }
+        } else if (cur.power === 'rainbow') {
+          sfxRainbow();
+          unlockBadge('rainbow');
+          // Zap most abundant color
+          const freq = [0, 0, 0, 0, 0];
+          for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+            const x = game.grid[r][c];
+            if (x && !x.power) freq[x.color]++;
+          }
+          let bestColor = 0;
+          for (let i = 1; i < 5; i++) if (freq[i] > freq[bestColor]) bestColor = i;
+          for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+            const x = game.grid[r][c];
+            if (x && x.color === bestColor) queue.push(x);
+          }
+        }
+      }
+    }
+
+    const removedList = [];
+    for (const key of toRemove) {
+      const [rr, cc] = key.split(',').map(Number);
+      const tile = game.grid[rr]?.[cc];
+      if (tile) removedList.push(tile);
+    }
+
+    // Scoring & feedback
+    const n = removedList.length;
+    const mult = Math.min(5, Math.max(1, game.combo));
+    const pts = n * (n >= 5 ? 20 : 12) * mult;
+    game.score += pts;
+    save.totalPopped += n;
+    bumpMission('pop', n, false);
+    bumpMission('combo', game.combo, true);
+    if (powerCountUsed > 0) bumpMission('power', powerCountUsed, false);
+
+    // Badges
+    unlockBadge('firstPop');
+    if (n >= 6) unlockBadge('bigGroup');
+    if (game.combo >= 5) unlockBadge('combo5');
+
+    // Sound / haptic / screen shake
+    if (powerCountUsed === 0) sfxPop(game.combo, n);
+    haptic(n >= 5 || powerCountUsed > 0 ? 28 : 12);
+    if (n >= 6 || powerCountUsed > 0) {
+      boardFrameEl.classList.remove('shake');
+      void boardFrameEl.offsetWidth;
+      boardFrameEl.classList.add('shake');
+    }
+
+    // Remove tiles visually + goal update
+    const spawnColor = game.grid[tapR]?.[tapC]?.color ?? 0;
+    for (const tile of removedList) {
+      spawnParticles(tile.r, tile.c, TILE_COLORS[tile.color], n >= 6 ? 10 : 7);
+      // Track goals
+      for (const g of game.goals) {
+        if (g.color === tile.color && g.have < g.need) g.have++;
+      }
+      if (tile.el) tile.el.classList.add('popping');
+      const elRef = tile.el;
+      setTimeout(() => elRef?.remove(), 180);
+      game.grid[tile.r][tile.c] = null;
+    }
+
+    // Spawn power-up at tap location!
+    if (spawnPower) {
+      const pTile = { id: game.nextId++, r: tapR, c: tapC, color: spawnColor, power: spawnPower, el: null };
+      game.grid[tapR][tapC] = pTile;
+      createTileEl(pTile);
+      playTone(740, 0.16, 'triangle', 0.14, 240);
+    }
+
+    const praise = n >= 7 ? ' ' + t().great[Math.floor(Math.random() * t().great.length)] : '';
+    showFloatText(tapR, tapC, `+${pts}${praise}`, n >= 5 || game.combo >= 3);
+
+    // Reward small coins during Zen & gameplay
+    if (n >= 6 || game.combo >= 3) {
+      save.coins += Math.min(8, Math.floor(n / 2));
+    }
+
+    updateHud();
+    renderHeader();
+
+    // Gravity cascade after pop anim
+    setTimeout(() => {
+      applyGravityAndRefill();
+      setTimeout(() => {
+        game.busy = false;
+        checkGameState();
+      }, 270);
+    }, 150);
+  }
+
+  function applyGravityAndRefill() {
+    for (let c = 0; c < SIZE; c++) {
+      let writeR = SIZE - 1;
+      for (let r = SIZE - 1; r >= 0; r--) {
+        const tile = game.grid[r][c];
+        if (tile) {
+          if (r !== writeR) {
+            game.grid[writeR][c] = tile;
+            game.grid[r][c] = null;
+            tile.r = writeR;
+            positionTileEl(tile);
+          }
+          writeR--;
+        }
+      }
+      // Spawn new tiles from above
+      let dropOffset = 1;
+      for (let r = writeR; r >= 0; r--) {
+        const tile = { id: game.nextId++, r, c, color: randomColor(), power: null, el: null };
+        game.grid[r][c] = tile;
+        const el = document.createElement('div');
+        el.className = `tile-el tile-${tile.color}`;
+        el.dataset.id = tile.id;
+        el.style.width = `${100 / SIZE}%`;
+        el.style.height = `${100 / SIZE}%`;
+        el.style.left = `${(c / SIZE) * 100}%`;
+        el.style.top = `${(-dropOffset / SIZE) * 100}%`;
+        updateTileVisual(el, tile);
+        el.addEventListener('pointerenter', () => {
+          if (game.busy || game.over || game.hammerMode) return;
+          highlightCluster(tile.r, tile.c);
+        });
+        el.addEventListener('pointerleave', clearHighlight);
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          ensureAudio();
+          onTileTap(tile.r, tile.c);
+        });
+        tile.el = el;
+        boardGridEl.appendChild(el);
+        dropOffset++;
+        requestAnimationFrame(() => positionTileEl(tile));
+      }
+    }
+    ensurePlayableMove();
+    scheduleHint();
+  }
+
+  function checkGameState() {
+    if (game.mode === 'adventure') {
+      const allDone = game.goals.every(g => g.have >= g.need);
+      if (allDone) {
+        game.over = true;
+        const stars = game.movesLeft >= 8 ? 3 : game.movesLeft >= 4 ? 2 : 1;
+        const coinBonus = 40 + stars * 20;
+        const xpBonus = 45 + stars * 15;
+        save.coins += coinBonus;
+        save.totalStars += stars;
+        save.advLevel++;
+        addXP(xpBonus);
+        checkPassiveBadges();
+        persist();
+        sfxWin();
+        fireConfetti(110);
+        openModal({
+          stars: '⭐'.repeat(stars) + '☆'.repeat(3 - stars),
+          title: t().winTitle,
+          desc: t().winDesc(game.level, game.score),
+          rewards: [`+${coinBonus} 🪙`, `+${xpBonus} XP`],
+          actions: [
+            { label: t().home, variant: 'muted', onClick: () => switchScreen('home') },
+            { label: t().nextLevel, variant: 'gold', onClick: () => startGame('adventure') }
+          ]
+        });
+      } else if (game.movesLeft <= 0) {
+        game.over = true;
+        sfxLose();
+        const actions = [
+          { label: t().home, variant: 'muted', onClick: () => switchScreen('home') },
+          { label: t().retry, variant: 'primary', onClick: () => startGame('adventure') }
+        ];
+        if (save.coins >= 40) {
+          actions.push({
+            label: `${t().extra} (40 🪙)`,
+            variant: 'gold',
+            onClick: () => {
+              save.coins -= 40;
+              game.movesLeft += 5;
+              game.over = false;
+              persist();
+              sfxCoin();
+              renderHeader();
+              updateHud();
+            }
+          });
+        }
+        openModal({
+          stars: '💫',
+          title: t().loseTitle,
+          desc: t().loseDesc,
+          rewards: [`${t().score}: ${game.score}`],
+          actions
+        });
+      }
+    } else if (game.mode === 'zen') {
+      // Gentle XP drip on milestones
+      if (game.score > 0 && game.score % 300 < 40) addXP(8);
+    }
+    persist();
+  }
+
+  function finishArcade() {
+    if (game.over) return;
+    game.over = true;
+    stopArcadeTimer();
+    const isNewBest = game.score > save.arcadeBest;
+    if (isNewBest) save.arcadeBest = game.score;
+    if (game.score >= 2000) unlockBadge('arcade2k');
+    const coinBonus = Math.max(20, Math.min(180, Math.round(game.score / 25)));
+    const xpBonus = Math.max(25, Math.min(120, Math.round(game.score / 40)));
+    save.coins += coinBonus;
+    addXP(xpBonus);
+    checkPassiveBadges();
+    persist();
+    sfxWin();
+    fireConfetti(isNewBest ? 120 : 60);
+    openModal({
+      stars: isNewBest ? '🏆' : '⚡',
+      title: t().arcadeEndTitle,
+      desc: t().arcadeEndDesc(game.score, save.arcadeBest),
+      rewards: [`+${coinBonus} 🪙`, `+${xpBonus} XP`],
+      actions: [
+        { label: t().home, variant: 'muted', onClick: () => switchScreen('home') },
+        { label: t().retry, variant: 'gold', onClick: () => startGame('arcade') }
+      ]
+    });
+  }
+
+  /* ---------------- EVENT WIRING ---------------- */
+  $('heroMascot').innerHTML = TILE_SVGS[3].replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 64" style="width:100%;height:100%"').replace('fill-opacity="0.3" stroke="#FFFFFF"', 'fill="#FFD24C" fill-opacity="1" stroke="#FFF4C2"');
+
+  $('soundBtn').onclick = () => {
+    save.sound = !save.sound;
+    persist();
+    renderHeader();
+    if (save.sound) sfxClick();
+  };
+  $('langBtn').onclick = () => {
+    sfxClick();
+    save.lang = save.lang === 'en' ? 'ml' : 'en';
+    persist();
+    renderHeader();
+    renderStrings();
+    if ($('screen-missions').classList.contains('active')) renderMissions();
+    if ($('screen-shop').classList.contains('active')) renderShop();
+  };
+
+  $('dailyBtn').onclick = () => {
+    if (save.lastDailyClaim === todayStr()) {
+      showToast(t().dayStreak(save.streakDay));
+      return;
+    }
+    const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    if (save.lastDailyClaim === yest) save.streakDay = (save.streakDay % 7) + 1;
+    else if (save.lastDailyClaim) save.streakDay = 1;
+    const reward = dailyRewardAmount(save.streakDay);
+    save.lastDailyClaim = todayStr();
+    save.coins += reward;
+    addXP(25);
+    checkPassiveBadges();
+    persist();
+    sfxWin();
+    fireConfetti(85);
+    renderStrings();
+    openModal({
+      stars: '🎁',
+      title: t().dailyTitle,
+      desc: t().dailyDesc(save.streakDay),
+      rewards: [`+${reward} 🪙`, '+25 XP'],
+      actions: [{ label: t().ok, variant: 'gold', onClick: () => {} }]
+    });
+  };
+
+  $('playAdventureBtn').onclick = () => { sfxClick(); startGame('adventure'); };
+  $('playArcadeBtn').onclick = () => { sfxClick(); startGame('arcade'); };
+  $('playZenBtn').onclick = () => { sfxClick(); startGame('zen'); };
+  $('backHomeBtn').onclick = () => { sfxClick(); switchScreen('home'); };
+
+  $('boostHammerBtn').onclick = () => {
+    if (game.over) return;
+    if (save.coins < 25) { showToast(t().needCoins); return; }
+    game.hammerMode = !game.hammerMode;
+    boardFrameEl.classList.toggle('hammer-mode', game.hammerMode);
+    $('boostHammerBtn').classList.toggle('active-tool', game.hammerMode);
+    if (game.hammerMode) showToast(t().hammerOn);
+  };
+  $('boostShuffleBtn').onclick = () => {
+    if (game.over || game.busy) return;
+    if (save.coins < 20) { showToast(t().needCoins); return; }
+    save.coins -= 20;
+    persist();
+    renderHeader();
+    shuffleBoard(true);
+  };
+  $('boostMovesBtn').onclick = () => {
+    if (game.over) return;
+    if (save.coins < 40) { showToast(t().needCoins); return; }
+    save.coins -= 40;
+    if (game.mode === 'arcade') game.timeLeft += 10;
+    else game.movesLeft += 5;
+    persist();
+    sfxCoin();
+    renderHeader();
+    updateHud();
+  };
+
+  document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
+    btn.onclick = () => { sfxClick(); switchScreen(btn.dataset.tab); };
+  });
+  $('navQuickPlay').onclick = () => { sfxClick(); startGame('adventure'); };
+
+  // Init
+  renderHeader();
+  renderStrings();
+})();
+</script>
+</body>
+</html>
