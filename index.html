@@ -978,6 +978,80 @@
     .hero-mascot { width: 58px; height: 58px; }
     .hero-title { font-size: 26px; }
   }
+
+  /* Direct UPI Payment Modal */
+  .upi-qr-wrap {
+    background: #FFFFFF;
+    border-radius: 16px;
+    padding: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border);
+    margin: 4px auto 10px;
+    box-shadow: var(--shadow-sm);
+  }
+  .upi-qr-wrap img { width: 156px; height: 156px; display: block; border-radius: 8px; }
+  .upi-id-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .upi-id-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); user-select: text; -webkit-user-select: text; }
+  .upi-copy-btn {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 900;
+    font-size: 11px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .upi-pay-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 16px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+  }
+  .upi-divider {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    margin: 6px 0;
+  }
+  .upi-code-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .upi-code-input {
+    flex: 1;
+    min-width: 0;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    user-select: text;
+    -webkit-user-select: text;
+  }
 </style>
 </head>
 <body data-theme="meadow">
@@ -1156,6 +1230,27 @@
     </div>
   </div>
 
+  <!-- Direct UPI Payment Modal -->
+  <div class="modal-backdrop" id="upiModalBackdrop">
+    <div class="modal-card">
+      <div class="modal-stars" id="upiModalIcon">🪙</div>
+      <h2 class="modal-title" id="upiModalTitle">Direct UPI Payment</h2>
+      <p class="modal-desc" id="upiModalSub" style="margin-bottom:8px;">Scan QR or tap below to pay via GPay, PhonePe, or Paytm</p>
+      <div class="upi-qr-wrap"><img id="upiQrImg" alt="UPI QR Code" /></div>
+      <div class="upi-id-row">
+        <span class="upi-id-text" id="upiIdText">renjith3987-2@okhdfcbank</span>
+        <button type="button" class="upi-copy-btn" id="upiCopyBtn">Copy</button>
+      </div>
+      <a class="pill-btn gold upi-pay-btn" id="upiPayLink" href="#">Pay via UPI App</a>
+      <div class="upi-divider" id="upiCodeHint">After paying, enter your unlock code:</div>
+      <div class="upi-code-row">
+        <input type="text" class="upi-code-input" id="upiCodeInput" placeholder="UNLOCK CODE" autocomplete="off" />
+        <button type="button" class="pill-btn" id="upiUnlockBtn">Unlock</button>
+      </div>
+      <button type="button" class="pill-btn muted" id="upiCloseBtn" style="width:100%;padding:10px;border-radius:14px;">Close</button>
+    </div>
+  </div>
+
 <script>
 (() => {
   'use strict';
@@ -1181,7 +1276,17 @@
       extraTime: '+10s',
       missionsTitle: 'Daily Missions', badgesTitle: 'Badges', themesTitle: 'Worlds & Themes',
       storeTitle: 'StarPop Store',
-      storeSub: 'Optional packs behind a Parents Gate. Live Razorpay UPI/Card checkout.',
+      storeSub: 'Direct UPI (0% fee) — GPay / PhonePe / Paytm behind a Parents Gate.',
+      upiTitle: (name, price) => `${name} · ${price}`,
+      upiSub: 'Scan QR or tap below to pay straight to the developer via UPI (0% fee).',
+      upiPayApp: (price) => `Pay ${price} via GPay / PhonePe`,
+      upiCopy: 'Copy',
+      upiCopied: 'UPI ID copied! ✅',
+      upiCodeHint: 'Paid already? Enter your unlock code:',
+      upiUnlock: 'Unlock',
+      upiWrongCode: 'Invalid unlock code. Please check!',
+      upiClose: 'Close',
+      upiOpenHint: 'Opening UPI app… If nothing opens, scan the QR or copy UPI ID!',
       owned: 'Owned',
       cancel: 'Cancel',
       parentTitle: 'Parents Check',
@@ -1200,7 +1305,7 @@
         starpop_vip_bundle: ['Golden VIP Pack', '1,500 Coins + All Themes + 👑 Crown · Live']
       },
       privacyTitle: 'Family Safe & Secure',
-      privacyDesc: 'Core gameplay is 100% free & offline with zero ads. Optional purchases sit behind a Parents Gate and are processed securely by Razorpay / Google Play — StarPop never sees your bank or card details.',
+      privacyDesc: 'Core gameplay is 100% free & offline with zero ads. Optional packs use Direct UPI behind a Parents Gate — you pay inside your own UPI app (GPay / PhonePe / Paytm), and StarPop never sees your UPI PIN or bank password.',
       navHome: 'Play', navMissions: 'Quests', navShop: 'Themes', navQuick: 'Start',
       claim: 'Claim', claimed: 'Done', equip: 'Use', equipped: 'Active',
       needCoins: 'Play more to earn coins!',
@@ -1253,7 +1358,17 @@
       extraTime: '+10 സെ',
       missionsTitle: 'ഇന്നത്തെ ദൗത്യങ്ങൾ', badgesTitle: 'നേട്ടങ്ങൾ', themesTitle: 'തീമുകൾ',
       storeTitle: 'സ്റ്റാർപോപ്പ് സ്റ്റോർ',
-      storeSub: 'Parents Gate-ന് പിന്നിലുള്ള ഓപ്ഷണൽ പാക്കുകൾ. Razorpay UPI/Card പേയ്‌മെന്റ് സജീവമാണ്.',
+      storeSub: 'Direct UPI (0% ഫീസ്) — Parents Gate-ന് പിന്നിൽ GPay / PhonePe / Paytm.',
+      upiTitle: (name, price) => `${name} · ${price}`,
+      upiSub: 'QR സ്കാൻ ചെയ്യൂ അല്ലെങ്കിൽ താഴെയുള്ള ബട്ടൺ അമർത്തി UPI വഴി അടയ്ക്കൂ (0% ഫീസ്).',
+      upiPayApp: (price) => `${price} UPI ആപ്പ് വഴി അടയ്ക്കൂ`,
+      upiCopy: 'കോപ്പി',
+      upiCopied: 'UPI ID കോപ്പി ചെയ്തു! ✅',
+      upiCodeHint: 'പണമടച്ചോ? Unlock Code നൽകൂ:',
+      upiUnlock: 'തുറക്കൂ',
+      upiWrongCode: 'കോഡ് തെറ്റാണ്! വീണ്ടും പരിശോധിക്കൂ.',
+      upiClose: 'അടയ്ക്കുക',
+      upiOpenHint: 'UPI ആപ്പ് തുറക്കുന്നു… തുറന്നില്ലെങ്കിൽ QR സ്കാൻ ചെയ്യൂ അല്ലെങ്കിൽ UPI ID കോപ്പി ചെയ്യൂ!',
       owned: 'ഉണ്ട്',
       cancel: 'റദ്ദാക്കുക',
       parentTitle: 'മാതാപിതാക്കളുടെ പരിശോധന',
@@ -1272,7 +1387,7 @@
         starpop_vip_bundle: ['ഗോൾഡൻ VIP പാക്ക്', '1,500 കോയിൻ + എല്ലാ തീമുകളും + 👑 ക്രൗൺ · ലൈവ്']
       },
       privacyTitle: 'കുടുംബ സൗഹൃദം & സുരക്ഷിതം',
-      privacyDesc: 'കളി 100% സൗജന്യവും പരസ്യരഹിതവുമാണ്. ഓപ്ഷണൽ പേയ്‌മെന്റുകൾ Parents Gate-ന് പിന്നിൽ Razorpay / Google Play വഴിയാണ്; നിങ്ങളുടെ ബാങ്ക്/കാർഡ് വിവരങ്ങൾ ആപ്പ് കാണുന്നില്ല.',
+      privacyDesc: 'കളി 100% സൗജന്യവും പരസ്യരഹിതവുമാണ്. ഓപ്ഷണൽ പാക്കുകൾ Parents Gate-ന് പിന്നിൽ Direct UPI വഴിയാണ് — പണമടയ്ക്കൽ നിങ്ങളുടെ സ്വന്തം UPI ആപ്പിലാണ് (GPay / PhonePe / Paytm). StarPop നിങ്ങളുടെ UPI PIN കാണുന്നില്ല.',
       navHome: 'കളി', navMissions: 'ദൗത്യം', navShop: 'തീമുകൾ', navQuick: 'തുടങ്ങൂ',
       claim: 'എടുക്കൂ', claimed: 'ലഭിച്ചു', equip: 'ഉപയോഗിക്കൂ', equipped: 'സജീവം',
       needCoins: 'കോയിനുകൾ നേടാൻ കൂടുതൽ കളിക്കൂ!',
@@ -1740,10 +1855,31 @@
     $('badgesCount').textContent = `${unlockedCount}/${BADGE_DEFS.length}`;
   }
 
+  const UPI_ID = 'renjith3987-2@okhdfcbank';
+  const USE_DIRECT_UPI = true; // Flip to false after Razorpay Live Mode KYC is approved
+
   const IAP_PACKS = [
-    { id: 'starpop_coins_500', icon: '🪙', price: '₹29', oneTime: false, razorpayUrl: 'https://rzp.io/rzp/TqGDuQR' },
-    { id: 'starpop_themes_all', icon: '🎨', price: '₹49', oneTime: true, razorpayUrl: 'https://rzp.io/rzp/ss5lAGjK' },
-    { id: 'starpop_vip_bundle', icon: '👑', price: '₹99', oneTime: true, razorpayUrl: 'https://rzp.io/rzp/np12y7b' }
+    {
+      id: 'starpop_coins_500', icon: '🪙', price: '₹29', oneTime: false,
+      unlockCode: 'SP29COIN',
+      upiUri: "upi://pay?pa=renjith3987-2@okhdfcbank&pn=StarPop&am=29&cu=INR&tn=StarPop%20Starter%20Coin%20Pack",
+      upiQr: "data:image/png;base64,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",
+      razorpayUrl: 'https://rzp.io/rzp/TqGDuQR'
+    },
+    {
+      id: 'starpop_themes_all', icon: '🎨', price: '₹49', oneTime: true,
+      unlockCode: 'SP49WORLD',
+      upiUri: "upi://pay?pa=renjith3987-2@okhdfcbank&pn=StarPop&am=49&cu=INR&tn=StarPop%20All%20Worlds%20Bundle",
+      upiQr: "data:image/png;base64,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",
+      razorpayUrl: 'https://rzp.io/rzp/ss5lAGjK'
+    },
+    {
+      id: 'starpop_vip_bundle', icon: '👑', price: '₹99', oneTime: true,
+      unlockCode: 'SP99VIP',
+      upiUri: "upi://pay?pa=renjith3987-2@okhdfcbank&pn=StarPop&am=99&cu=INR&tn=StarPop%20Golden%20VIP%20Pack",
+      upiQr: "data:image/png;base64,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",
+      razorpayUrl: 'https://rzp.io/rzp/np12y7b'
+    }
   ];
 
   function grantProduct(productId) {
@@ -1801,6 +1937,64 @@
     });
   }
 
+  let activeUpiPack = null;
+  function closeUpiModal() {
+    $('upiModalBackdrop').classList.remove('open');
+    activeUpiPack = null;
+  }
+  function openUpiModal(pack, name) {
+    const d = t();
+    activeUpiPack = pack;
+    $('upiModalIcon').textContent = pack.icon;
+    $('upiModalTitle').textContent = d.upiTitle(name, pack.price);
+    $('upiModalSub').textContent = d.upiSub;
+    $('upiQrImg').src = pack.upiQr;
+    $('upiIdText').textContent = UPI_ID;
+    $('upiCopyBtn').textContent = d.upiCopy;
+    const payLink = $('upiPayLink');
+    payLink.textContent = d.upiPayApp(pack.price);
+    payLink.href = pack.upiUri;
+    payLink.onclick = (e) => {
+      if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+        e.preventDefault();
+        window.AndroidBridge.openExternalUrl(pack.upiUri);
+      } else {
+        showToast(d.upiOpenHint);
+      }
+    };
+    $('upiCodeHint').textContent = d.upiCodeHint;
+    $('upiUnlockBtn').textContent = d.upiUnlock;
+    $('upiCloseBtn').textContent = d.upiClose;
+    $('upiCodeInput').value = '';
+    $('upiModalBackdrop').classList.add('open');
+  }
+  $('upiCopyBtn').onclick = () => {
+    try {
+      navigator.clipboard.writeText(UPI_ID);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = UPI_ID;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    showToast(t().upiCopied);
+  };
+  $('upiUnlockBtn').onclick = () => {
+    if (!activeUpiPack) return;
+    const entered = ($('upiCodeInput').value || '').trim().toUpperCase();
+    if (entered === activeUpiPack.unlockCode) {
+      const pid = activeUpiPack.id;
+      closeUpiModal();
+      grantProduct(pid);
+    } else {
+      sfxLose();
+      showToast(t().upiWrongCode);
+    }
+  };
+  $('upiCloseBtn').onclick = closeUpiModal;
+
   function startIapPurchase(pack) {
     const d = t();
     openParentsGate(() => {
@@ -1812,6 +2006,11 @@
         } catch {}
       }
       const [name] = d.iap[pack.id];
+      // Direct UPI payment modal (0% fee, instant to HDFC bank!)
+      if (USE_DIRECT_UPI && pack.upiUri) {
+        openUpiModal(pack, name);
+        return;
+      }
       // Live Razorpay Payment Link path
       if (pack.razorpayUrl) {
         openModal({
