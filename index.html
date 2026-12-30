@@ -1181,23 +1181,26 @@
       extraTime: '+10s',
       missionsTitle: 'Daily Missions', badgesTitle: 'Badges', themesTitle: 'Worlds & Themes',
       storeTitle: 'StarPop Store',
-      storeSub: 'Optional packs via Google Play Billing (safe demo mode in preview).',
+      storeSub: 'Optional packs behind a Parents Gate. Starter Pack uses live Razorpay UPI/Card checkout.',
       owned: 'Owned',
       cancel: 'Cancel',
       parentTitle: 'Parents Check',
       parentDesc: (a, b) => `Ask a grown-up: What is ${a} + ${b}?`,
       parentWrong: 'Please try again!',
-      demoBuyTitle: 'Demo Purchase (Preview)',
-      demoBuyDesc: (name, price) => `On Google Play Store, this pack charges ${price} securely via UPI / Google Pay / Card and pays out directly to the developer's bank via Google Play Merchant Profile. Try unlocking it free in preview?`,
+      rzpBuyTitle: 'Secure Razorpay Payment',
+      rzpBuyDesc: (name, price) => `You'll be taken to Razorpay to pay ${price} for ${name} using UPI, Google Pay, or Card. After payment, Razorpay redirects back to unlock your pack automatically!`,
+      rzpPayBtn: (price) => `Pay ${price} Securely`,
+      demoBuyTitle: 'Coming Soon (Preview)',
+      demoBuyDesc: (name, price) => `Real Razorpay link for ${name} (${price}) isn't attached yet. Would you like to test unlocking it free in preview mode?`,
       demoBuyBtn: 'Unlock Demo',
       buySuccess: (name) => `${name} unlocked! 🎉`,
       iap: {
-        starpop_coins_500: ['Starter Coin Pack', '600 Coins (500 + 100 bonus)'],
-        starpop_themes_all: ['All Worlds Bundle', 'Unlocks all 4 themes forever'],
-        starpop_vip_bundle: ['Golden VIP Pack', '1,500 Coins + All Themes + 👑 Crown']
+        starpop_coins_500: ['Starter Coin Pack', '600 Coins (500 + 100 bonus) · Live'],
+        starpop_themes_all: ['All Worlds Bundle', 'Unlocks all 4 themes forever · Preview'],
+        starpop_vip_bundle: ['Golden VIP Pack', '1,500 Coins + All Themes + 👑 Crown · Preview']
       },
       privacyTitle: 'Family Safe & Secure',
-      privacyDesc: 'Core gameplay is 100% free & offline with zero ads. Optional purchases use Google Play Billing behind a Parents Gate — StarPop never sees your bank or card details.',
+      privacyDesc: 'Core gameplay is 100% free & offline with zero ads. Optional purchases sit behind a Parents Gate and are processed securely by Razorpay / Google Play — StarPop never sees your bank or card details.',
       navHome: 'Play', navMissions: 'Quests', navShop: 'Themes', navQuick: 'Start',
       claim: 'Claim', claimed: 'Done', equip: 'Use', equipped: 'Active',
       needCoins: 'Play more to earn coins!',
@@ -1250,23 +1253,26 @@
       extraTime: '+10 സെ',
       missionsTitle: 'ഇന്നത്തെ ദൗത്യങ്ങൾ', badgesTitle: 'നേട്ടങ്ങൾ', themesTitle: 'തീമുകൾ',
       storeTitle: 'സ്റ്റാർപോപ്പ് സ്റ്റോർ',
-      storeSub: 'Google Play Billing വഴിയുള്ള ഓപ്ഷണൽ പാക്കുകൾ (പ്രിവ്യൂവിൽ ഡെമോ മോഡ്).',
+      storeSub: 'Parents Gate-ന് പിന്നിലുള്ള ഓപ്ഷണൽ പാക്കുകൾ. Starter Pack-ൽ Razorpay UPI/Card പേയ്‌മെന്റ് സജീവമാണ്.',
       owned: 'ഉണ്ട്',
       cancel: 'റദ്ദാക്കുക',
       parentTitle: 'മാതാപിതാക്കളുടെ പരിശോധന',
       parentDesc: (a, b) => `മുതിർന്നവരോട് ചോദിക്കൂ: ${a} + ${b} എത്രയാണ്?`,
       parentWrong: 'വീണ്ടും ശ്രമിക്കൂ!',
-      demoBuyTitle: 'ഡെമോ വാങ്ങൽ (പ്രിവ്യൂ)',
-      demoBuyDesc: (name, price) => `Google Play Store-ൽ ഈ പാക്കിന് ${price} UPI / Google Pay / കാർഡ് വഴി സുരക്ഷിതമായി പണമടയ്ക്കാം; അത് Google Play Merchant Profile വഴി ഡെവലപ്പറുടെ ബാങ്ക് അക്കൗണ്ടിൽ എത്തും. പ്രിവ്യൂവിൽ സൗജന്യമായി ടെസ്റ്റ് ചെയ്യണോ?`,
+      rzpBuyTitle: 'സുരക്ഷിത Razorpay പേയ്‌മെന്റ്',
+      rzpBuyDesc: (name, price) => `${name} (${price}) വാങ്ങാൻ നിങ്ങളെ Razorpay പേജിലേക്ക് കൊണ്ടുപോകും (UPI, Google Pay, Card). പേയ്‌മെന്റ് പൂർത്തിയായാൽ പാക്ക് ഓട്ടോമാറ്റിക്കായി അൺലോക്ക് ആകും!`,
+      rzpPayBtn: (price) => `${price} അടയ്ക്കൂ`,
+      demoBuyTitle: 'ഉടൻ വരുന്നു (പ്രിവ്യൂ)',
+      demoBuyDesc: (name, price) => `${name} (${price}) എന്ന പാക്കിന് Razorpay ലിങ്ക് ഇതുവരെ ചേർത്തിട്ടില്ല. പ്രിവ്യൂ മോഡിൽ സൗജന്യമായി ടെസ്റ്റ് ചെയ്യണോ?`,
       demoBuyBtn: 'ഡെമോ അൺലോക്ക്',
       buySuccess: (name) => `${name} അൺലോക്ക് ചെയ്തു! 🎉`,
       iap: {
-        starpop_coins_500: ['സ്റ്റാർട്ടർ കോയിൻ പാക്ക്', '600 കോയിൻ (500 + 100 ബോണസ്)'],
-        starpop_themes_all: ['എല്ലാ തീം ബണ്ടിൽ', '4 തീമുകളും എന്നേക്കുമായി തുറക്കാം'],
-        starpop_vip_bundle: ['ഗോൾഡൻ VIP പാക്ക്', '1,500 കോയിൻ + എല്ലാ തീമുകളും + 👑 ക്രൗൺ']
+        starpop_coins_500: ['സ്റ്റാർട്ടർ കോയിൻ പാക്ക്', '600 കോയിൻ (500 + 100 ബോണസ്) · ലൈവ്'],
+        starpop_themes_all: ['എല്ലാ തീം ബണ്ടിൽ', '4 തീമുകളും എന്നേക്കുമായി തുറക്കാം · പ്രിവ്യൂ'],
+        starpop_vip_bundle: ['ഗോൾഡൻ VIP പാക്ക്', '1,500 കോയിൻ + എല്ലാ തീമുകളും + 👑 ക്രൗൺ · പ്രിവ്യൂ']
       },
       privacyTitle: 'കുടുംബ സൗഹൃദം & സുരക്ഷിതം',
-      privacyDesc: 'കളി 100% സൗജന്യവും പരസ്യരഹിതവുമാണ്. ഓപ്ഷണൽ പേയ്‌മെന്റുകൾ Parents Gate-ന് പിന്നിൽ Google Play Billing വഴിയാണ്; നിങ്ങളുടെ ബാങ്ക്/കാർഡ് വിവരങ്ങൾ ആപ്പ് കാണുന്നില്ല.',
+      privacyDesc: 'കളി 100% സൗജന്യവും പരസ്യരഹിതവുമാണ്. ഓപ്ഷണൽ പേയ്‌മെന്റുകൾ Parents Gate-ന് പിന്നിൽ Razorpay / Google Play വഴിയാണ്; നിങ്ങളുടെ ബാങ്ക്/കാർഡ് വിവരങ്ങൾ ആപ്പ് കാണുന്നില്ല.',
       navHome: 'കളി', navMissions: 'ദൗത്യം', navShop: 'തീമുകൾ', navQuick: 'തുടങ്ങൂ',
       claim: 'എടുക്കൂ', claimed: 'ലഭിച്ചു', equip: 'ഉപയോഗിക്കൂ', equipped: 'സജീവം',
       needCoins: 'കോയിനുകൾ നേടാൻ കൂടുതൽ കളിക്കൂ!',
@@ -1408,6 +1414,7 @@
       unlockedThemes: ['meadow'],
       themesBundleOwned: false,
       vip: false,
+      redeemedPayments: [],
       badges: {},
       streakDay: 1,
       lastDailyClaim: '',
@@ -1734,9 +1741,9 @@
   }
 
   const IAP_PACKS = [
-    { id: 'starpop_coins_500', icon: '🪙', price: '₹29', oneTime: false },
-    { id: 'starpop_themes_all', icon: '🎨', price: '₹49', oneTime: true },
-    { id: 'starpop_vip_bundle', icon: '👑', price: '₹99', oneTime: true }
+    { id: 'starpop_coins_500', icon: '🪙', price: '₹29', oneTime: false, razorpayUrl: 'https://rzp.io/rzp/TqGDuQR' },
+    { id: 'starpop_themes_all', icon: '🎨', price: '₹49', oneTime: true, razorpayUrl: '' },
+    { id: 'starpop_vip_bundle', icon: '👑', price: '₹99', oneTime: true, razorpayUrl: '' }
   ];
 
   function grantProduct(productId) {
@@ -1804,8 +1811,32 @@
           return;
         } catch {}
       }
-      // Safe demo mode for browser preview & test APK
       const [name] = d.iap[pack.id];
+      // Live Razorpay Payment Link path
+      if (pack.razorpayUrl) {
+        openModal({
+          stars: pack.icon,
+          title: d.rzpBuyTitle,
+          desc: d.rzpBuyDesc(name, pack.price),
+          rewards: [pack.price],
+          actions: [
+            { label: d.cancel, variant: 'muted', onClick: () => {} },
+            {
+              label: d.rzpPayBtn(pack.price),
+              variant: 'gold',
+              onClick: () => {
+                if (window.AndroidBridge && typeof window.AndroidBridge.openExternalUrl === 'function') {
+                  window.AndroidBridge.openExternalUrl(pack.razorpayUrl);
+                } else {
+                  window.open(pack.razorpayUrl, '_blank', 'noopener,noreferrer');
+                }
+              }
+            }
+          ]
+        });
+        return;
+      }
+      // Safe preview mode for packs without a Razorpay link yet
       openModal({
         stars: pack.icon,
         title: d.demoBuyTitle,
@@ -1817,6 +1848,22 @@
         ]
       });
     });
+  }
+
+  function handlePaymentReturn() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const paidId = params.get('paid');
+      if (!paidId || !IAP_PACKS.some(p => p.id === paidId)) return;
+      const payRef = params.get('razorpay_payment_id') || params.get('payment_id') || '';
+      if (!Array.isArray(save.redeemedPayments)) save.redeemedPayments = [];
+      if (payRef && save.redeemedPayments.includes(payRef)) return;
+      if (payRef) save.redeemedPayments.push(payRef);
+      grantProduct(paidId);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch {}
   }
 
   function renderShop() {
@@ -2713,6 +2760,7 @@
   // Init
   renderHeader();
   renderStrings();
+  handlePaymentReturn();
 })();
 </script>
 </body>
